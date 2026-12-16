@@ -309,6 +309,24 @@
       opacity: 0.7;
     }
 
+    .section-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .section-header .cal-pill-btn:not(.accent-pill) {
+      background: var(--neutral-pill-bg);
+      color: var(--text-secondary);
+    }
+
+    .section-header .cal-pill-btn.is-collapsed-active {
+      background: var(--text-primary);
+      color: var(--surface);
+      font-weight: 600;
+    }
+
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -603,6 +621,19 @@
     }
 
     /* Wrong Traps Group beneath Core Right Statement */
+    .wrong-traps-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      margin-top: 7px;
+      opacity: 1;
+      transition: grid-template-rows 0.22s var(--ease-ios), opacity 0.18s ease, margin-top 0.22s var(--ease-ios);
+    }
+
+    .wrong-traps-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
     .wrong-traps-group {
       margin-top: 7px;
       padding-left: 8px;
@@ -610,6 +641,42 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+
+    .wrong-traps-collapse .wrong-traps-group {
+      margin-top: 0;
+    }
+
+    .record-list.traps-collapsed .record-item:not(.card-traps-peek) .wrong-traps-collapse {
+      grid-template-rows: 0fr;
+      margin-top: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .trap-peek-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .trap-peek-btn:active {
+      opacity: 0.7;
+    }
+
+    .trap-peek-btn.only-when-collapsed {
+      display: none;
+    }
+
+    .record-list.traps-collapsed .trap-peek-btn.only-when-collapsed {
+      display: inline-flex;
+    }
+
+    .record-list.traps-collapsed .record-item.card-traps-peek .trap-peek-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .wrong-trap-row {
@@ -736,6 +803,14 @@
     body.density-normal .wrong-traps-group {
       margin-top: 10px;
       gap: 9px;
+    }
+
+    body.density-normal .wrong-traps-collapse {
+      margin-top: 10px;
+    }
+
+    body.density-normal .wrong-traps-collapse .wrong-traps-group {
+      margin-top: 0;
     }
 
     body.density-normal .record-footer {
@@ -2152,7 +2227,10 @@
         <!-- 选中日期的陷阱列表（原地无缝切换，无二级页面跳转） -->
         <div class="section-header">
           <span id="homeSelectedDateLabel">今日 · 0条</span>
-          <button type="button" class="cal-pill-btn accent-pill" id="btnHomeReviewDay" style="display: none;">复习当天</button>
+          <div class="section-header-actions">
+            <button type="button" class="cal-pill-btn" id="btnHomeToggleTraps" style="display: none;">折叠错项</button>
+            <button type="button" class="cal-pill-btn accent-pill" id="btnHomeReviewDay" style="display: none;">复习当天</button>
+          </div>
         </div>
 
         <div class="record-list" id="homeDayRecordList"></div>
@@ -3000,20 +3078,28 @@
       function loadUiPrefs() {
         try {
           const raw = localStorage.getItem(UI_PREF_KEY);
-          if (!raw) return { density: 'compact', theme: 'auto' };
+          if (!raw) return { density: 'compact', theme: 'auto', hideHomeTraps: false };
           const obj = JSON.parse(raw);
           return {
             density: obj && obj.density === 'normal' ? 'normal' : 'compact',
-            theme: obj && (obj.theme === 'light' || obj.theme === 'dark') ? obj.theme : 'auto'
+            theme: obj && (obj.theme === 'light' || obj.theme === 'dark') ? obj.theme : 'auto',
+            hideHomeTraps: Boolean(obj && obj.hideHomeTraps)
           };
         } catch (e) {
-          return { density: 'compact', theme: 'auto' };
+          return { density: 'compact', theme: 'auto', hideHomeTraps: false };
         }
       }
 
-      function saveUiPrefs(density, theme) {
+      function saveUiPrefs(density, theme, hideHomeTraps) {
         try {
-          localStorage.setItem(UI_PREF_KEY, JSON.stringify({ density: density, theme: theme }));
+          const hideVal = typeof hideHomeTraps === 'boolean'
+            ? hideHomeTraps
+            : Boolean(uiState && uiState.hideHomeTraps);
+          localStorage.setItem(UI_PREF_KEY, JSON.stringify({
+            density: density,
+            theme: theme,
+            hideHomeTraps: hideVal
+          }));
         } catch (e) {}
       }
 
@@ -3022,7 +3108,7 @@
       }
 
       function saveDensityPref(mode) {
-        saveUiPrefs(mode, uiState ? uiState.themeMode : 'auto');
+        saveUiPrefs(mode, uiState ? uiState.themeMode : 'auto', uiState ? uiState.hideHomeTraps : false);
       }
 
       function applyThemeMode(mode, notify) {
@@ -3052,6 +3138,7 @@
       const uiState = {
         densityMode: loadDensityPref(),
         themeMode: loadUiPrefs().theme,
+        hideHomeTraps: loadUiPrefs().hideHomeTraps,
         recentlyUpdatedId: null,
         activeTab: 'home',
         selectedDate: todayInitial,
@@ -3561,7 +3648,7 @@
 
         // 2. 下方挂接所有错误表述（坑点列表）
         if (traps.length > 1 || hasAnyWrong) {
-          html += '<div class="wrong-traps-group">';
+          html += '<div class="wrong-traps-collapse"><div class="wrong-traps-collapse-inner"><div class="wrong-traps-group">';
           traps.forEach(function (t, idx) {
             const hasW = Boolean(t.wrongText && t.wrongText.trim());
             const isDiffRight = idx > 0 && normalizeForSimilarity(t.rightText) !== primaryRightNorm;
@@ -3591,15 +3678,18 @@
             }
             html += '</div></div>';
           });
-          html += '</div>';
+          html += '</div></div></div>';
         }
 
         // 3. 统一紧凑操作底栏
+        const trapPillCount = traps.length > 1 ? traps.length : (hasAnyWrong ? 1 : 0);
         html +=
           '<div class="record-footer">' +
             '<div class="record-footer-left">' +
               '<span class="mastery-pill ' + masteryInfo.cls + '">' + masteryInfo.label + '</span>' +
-              (traps.length > 1 ? '<span class="mastery-pill mastery-new">' + traps.length + ' 坑点</span>' : '') +
+              (trapPillCount > 0
+                ? '<button type="button" class="mastery-pill mastery-new trap-peek-btn' + (trapPillCount === 1 ? ' only-when-collapsed' : '') + '" data-action="peek-traps">' + trapPillCount + ' 坑点</button>'
+                : '') +
             '</div>' +
             '<div class="record-actions">' +
               (hasAnyWrong ? '<button type="button" class="icon-action-btn primary-icon" data-action="highlight" aria-label="高亮" title="标注高亮">' + ICONS.highlight + '</button>' : '') +
@@ -3611,6 +3701,12 @@
 
         item.innerHTML = html;
 
+        const peekBtn = item.querySelector('[data-action="peek-traps"]');
+        if (peekBtn) peekBtn.addEventListener('click', function () {
+          if (uiState.hideHomeTraps) {
+            item.classList.toggle('card-traps-peek');
+          }
+        });
         const hlBtn = item.querySelector('[data-action="highlight"]');
         if (hlBtn) hlBtn.addEventListener('click', function () {
           const firstWrong = traps.find(function (t) { return Boolean(t.wrongText && t.wrongText.trim()); }) || traps[0];
@@ -3792,7 +3888,17 @@
         const reviewBtn = document.getElementById('btnHomeReviewDay');
         reviewBtn.style.display = records.length > 0 ? 'inline-flex' : 'none';
 
+        const hasCollapsibleTraps = records.some(function (rec) {
+          const ts = getRecordTraps(rec);
+          return ts.length > 1 || ts.some(function (t) { return Boolean(t.wrongText && t.wrongText.trim()); });
+        });
+        const toggleTrapsBtn = document.getElementById('btnHomeToggleTraps');
+        toggleTrapsBtn.style.display = hasCollapsibleTraps ? 'inline-flex' : 'none';
+        toggleTrapsBtn.textContent = uiState.hideHomeTraps ? '展开错项' : '折叠错项';
+        toggleTrapsBtn.classList.toggle('is-collapsed-active', Boolean(uiState.hideHomeTraps));
+
         const listEl = document.getElementById('homeDayRecordList');
+        listEl.classList.toggle('traps-collapsed', Boolean(uiState.hideHomeTraps));
         listEl.classList.remove('list-swap');
         listEl.innerHTML = '';
 
@@ -5477,6 +5583,19 @@
           uiState.focusedRecordId = null;
           renderCalendar();
           renderHomeDayList(true);
+        });
+
+        document.getElementById('btnHomeToggleTraps').addEventListener('click', function () {
+          uiState.hideHomeTraps = !uiState.hideHomeTraps;
+          saveUiPrefs(uiState.densityMode, uiState.themeMode, uiState.hideHomeTraps);
+          const listEl = document.getElementById('homeDayRecordList');
+          listEl.classList.toggle('traps-collapsed', uiState.hideHomeTraps);
+          listEl.querySelectorAll('.record-item.card-traps-peek').forEach(function (el) {
+            el.classList.remove('card-traps-peek');
+          });
+          const btn = document.getElementById('btnHomeToggleTraps');
+          btn.textContent = uiState.hideHomeTraps ? '展开错项' : '折叠错项';
+          btn.classList.toggle('is-collapsed-active', uiState.hideHomeTraps);
         });
 
         document.getElementById('btnHomeReviewDay').addEventListener('click', function () {
