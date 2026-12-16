@@ -157,17 +157,20 @@
     .main-content {
       flex: 1;
       min-height: 0;
+      overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: none;
       overscroll-behavior-y: contain;
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+      padding-bottom: calc(var(--tabbar-height) + 32px + var(--safe-bottom));
     }
 
     .view {
       display: none;
       flex: 1;
+      overflow-x: hidden;
     }
 
     .view.active {
@@ -422,10 +425,21 @@
       font-weight: 700;
     }
 
+    .cal-day-num {
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.24s var(--ease-ios);
+    }
+
     .cal-day-btn.is-selected .cal-day-num {
       background: var(--accent);
       color: #FFFFFF;
       font-weight: 600;
+      animation: calCirclePop 0.26s var(--ease-ios);
+    }
+
+    @keyframes calCirclePop {
+      0% { transform: scale(0.76); }
+      65% { transform: scale(1.08); }
+      100% { transform: scale(1); }
     }
 
     .cal-day-count {
@@ -539,16 +553,51 @@
       background: var(--surface);
       border-top: 0.5px solid var(--separator);
       border-bottom: 0.5px solid var(--separator);
-      transition: opacity 0.14s ease;
+      transition: transform 0.22s var(--ease-ios), opacity 0.18s ease;
+      will-change: transform, opacity;
+    }
+
+    .record-list.dragging {
+      transition: none;
+    }
+
+    .record-list.list-exit-left {
+      opacity: 0;
+      transform: translateX(-48%);
+      transition: transform 0.15s ease-in, opacity 0.13s ease-in;
+    }
+
+    .record-list.list-exit-right {
+      opacity: 0;
+      transform: translateX(48%);
+      transition: transform 0.15s ease-in, opacity 0.13s ease-in;
     }
 
     .record-list.list-swap {
-      animation: listFadeIn 0.16s var(--ease-ios);
+      animation: listFadeIn 0.18s var(--ease-ios);
+    }
+
+    .record-list.list-swap-next {
+      animation: listSlideNext 0.24s var(--ease-ios);
+    }
+
+    .record-list.list-swap-prev {
+      animation: listSlidePrev 0.24s var(--ease-ios);
     }
 
     @keyframes listFadeIn {
       from { opacity: 0.35; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes listSlideNext {
+      from { opacity: 0.18; transform: translateX(46px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes listSlidePrev {
+      from { opacity: 0.18; transform: translateX(-46px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     .record-item {
@@ -654,29 +703,13 @@
       pointer-events: none;
     }
 
-    .trap-peek-btn {
-      border: none;
+    .record-list.traps-collapsed .record-item.has-traps {
       cursor: pointer;
-      font-family: inherit;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
     }
 
-    .trap-peek-btn:active {
-      opacity: 0.7;
-    }
-
-    .trap-peek-btn.only-when-collapsed {
-      display: none;
-    }
-
-    .record-list.traps-collapsed .trap-peek-btn.only-when-collapsed {
-      display: inline-flex;
-    }
-
-    .record-list.traps-collapsed .record-item.card-traps-peek .trap-peek-btn {
-      background: var(--accent-soft);
-      color: var(--accent);
+    .record-list.traps-collapsed .record-item.has-traps:active {
+      background: rgba(120, 120, 128, 0.06);
     }
 
     .wrong-trap-row {
@@ -717,8 +750,8 @@
     .record-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-top: 7px;
+      justify-content: flex-end;
+      margin-top: 5px;
       gap: 8px;
     }
 
@@ -1399,10 +1432,65 @@
     .review-top-strip {
       background: var(--surface);
       border-bottom: 0.5px solid var(--separator);
-      padding: 8px 14px;
+      padding: 6px 14px 8px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .review-filter-pill {
+      border: none;
+      background: var(--neutral-pill-bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s var(--ease-ios);
+    }
+
+    .review-filter-pill:active {
+      transform: scale(0.96);
+    }
+
+    .review-filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .review-filter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .review-date-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .review-date-inline select {
+      border: none;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-family: inherit;
+      max-width: 175px;
     }
 
     .control-row {
@@ -1480,23 +1568,30 @@
 
     .review-card-scroll {
       flex: 1;
+      overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px;
+      padding: 12px 14px 16px;
       display: flex;
       flex-direction: column;
+      justify-content: flex-start;
     }
 
     .review-card {
       background: var(--surface);
-      border-radius: 12px;
+      border-radius: 14px;
       border: 0.5px solid var(--separator);
-      padding: 16px;
-      flex: 1;
+      padding: 15px 16px 18px;
+      min-height: 176px;
       display: flex;
       flex-direction: column;
-      transition: opacity 0.16s ease, transform 0.18s var(--ease-ios);
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-ios);
       touch-action: pan-y;
+    }
+
+    .review-card.is-empty-card {
+      min-height: 220px;
+      justify-content: center;
     }
 
     .review-card.dragging {
@@ -1505,28 +1600,76 @@
 
     .review-card.card-exit-left {
       opacity: 0;
-      transform: translateX(-22px);
+      transform: translateX(-48%);
     }
 
     .review-card.card-exit-right {
       opacity: 0;
-      transform: translateX(22px);
+      transform: translateX(48%);
     }
 
-    .review-card.card-enter {
-      animation: cardSlideIn 0.22s var(--ease-ios);
+    .review-card.card-enter,
+    .review-card.card-enter-next {
+      animation: cardSlideInNext 0.22s var(--ease-ios);
     }
 
-    @keyframes cardSlideIn {
-      from { opacity: 0; transform: translateX(14px); }
+    .review-card.card-enter-prev {
+      animation: cardSlideInPrev 0.22s var(--ease-ios);
+    }
+
+    @keyframes cardSlideInNext {
+      from { opacity: 0.2; transform: translateX(44px); }
       to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes cardSlideInPrev {
+      from { opacity: 0.2; transform: translateX(-44px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .top-bar-more-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: var(--neutral-pill-bg);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.14s ease, transform 0.12s var(--ease-ios);
+    }
+
+    .top-bar-more-btn:active {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+
+    .review-mode-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .more-menu-item.is-active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .more-menu-check {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--accent);
     }
 
     .review-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 12px;
       color: var(--text-tertiary);
       font-variant-numeric: tabular-nums;
@@ -1534,11 +1677,18 @@
     }
 
     .review-card-body {
-      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 14px;
+    }
+
+    .review-swipe-hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 10px;
+      user-select: none;
     }
 
     .review-text {
@@ -1576,16 +1726,21 @@
     }
 
     .review-dock {
-      background: var(--surface);
-      border-top: 0.5px solid var(--separator);
-      padding: 10px 14px 8px;
+      background: transparent;
+      border-top: none;
+      padding: 4px 14px 10px;
       flex-shrink: 0;
+    }
+
+    .review-dock .btn-primary,
+    .review-dock .mastery-btn {
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
     }
 
     .mastery-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
     .mastery-btn {
@@ -1637,7 +1792,7 @@
     }
 
     body.keyboard-open .tab-bar {
-      transform: translateY(100%);
+      transform: translateY(calc(100% + 28px));
       opacity: 0;
       pointer-events: none;
     }
@@ -2068,38 +2223,71 @@
       line-height: 1.5;
     }
 
-    /* Bottom Navigation */
+    /* Bottom Navigation: iOS Liquid Glass Floating Pill */
     .tab-bar {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      background: var(--bar-glass);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-top: 0.5px solid var(--separator);
+      bottom: calc(14px + var(--safe-bottom));
+      left: 18px;
+      right: 18px;
+      width: auto;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: saturate(200%) blur(24px);
+      -webkit-backdrop-filter: saturate(200%) blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding-bottom: var(--safe-bottom);
       z-index: 30;
     }
 
+    [data-theme="dark"] .tab-bar {
+      background: rgba(34, 34, 38, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-pill-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 4);
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.14);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.28s var(--ease-ios);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    [data-theme="dark"] .tab-pill-indicator {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+    }
+
     .tab-item {
+      position: relative;
+      z-index: 1;
       background: none;
       border: none;
+      border-radius: 999px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      height: var(--tabbar-height);
+      height: 50px;
       color: var(--text-tertiary);
       font-size: 10.5px;
       font-weight: 500;
       cursor: pointer;
       font-family: inherit;
-      transition: color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s ease;
     }
 
     .tab-item.active {
@@ -2318,27 +2506,14 @@
 
       <!-- 3. 复习 -->
       <section class="view" id="view-review">
-        <div class="segmented-wrap" style="padding-bottom: 6px;">
-          <div class="segmented" id="reviewSegmented" role="tablist">
-            <div class="segmented-thumb" id="reviewSegThumb"></div>
-            <button type="button" class="segmented-btn active" id="modeSequential" role="tab">逐条背诵</button>
-            <button type="button" class="segmented-btn" id="modeRandom" role="tab">随机复习</button>
-            <button type="button" class="segmented-btn" id="modeByDate" role="tab">按日期复习</button>
-          </div>
-        </div>
-
         <div class="review-top-strip">
-          <div class="control-row" id="reviewDatePickerRow" style="display: none;">
-            <label for="reviewDateSelect" style="flex-shrink: 0; font-weight: 500;">日期</label>
-            <select id="reviewDateSelect" style="max-width: 210px;"></select>
-          </div>
-
-          <div class="control-row">
-            <span>优先复习「不认识」和「模糊」</span>
-            <label class="ios-switch" aria-label="优先复习不认识和模糊">
-              <input type="checkbox" id="togglePriorityWeak" checked />
-              <span class="ios-slider"></span>
-            </label>
+          <span class="review-mode-tag" id="reviewModeLabel">逐条背诵</span>
+          <button type="button" class="review-filter-pill active" id="btnPriorityWeak" aria-pressed="true">
+            <span class="review-filter-dot"></span>
+            <span>优先未掌握</span>
+          </button>
+          <div class="review-date-inline" id="reviewDatePickerRow" style="display: none;">
+            <select id="reviewDateSelect" aria-label="选择复习日期"></select>
           </div>
         </div>
 
@@ -2416,6 +2591,7 @@
 
     <!-- Bottom Tab Navigation -->
     <nav class="tab-bar" aria-label="主导航">
+      <div class="tab-pill-indicator" id="tabPillIndicator" aria-hidden="true"></div>
       <button type="button" class="tab-item active" data-tab="home">
         <svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
         <span>首页</span>
@@ -3133,6 +3309,7 @@
       ======================== */
       let store = loadState();
       let moreMenuState = { recordId: null, anchorEl: null };
+      let homeSwipeSuppressClick = false;
 
       const todayInitial = getTodayStr();
       const uiState = {
@@ -3540,6 +3717,49 @@
         moreMenuState = { recordId: null, anchorEl: null };
       }
 
+      function toggleReviewModeMenu(anchorEl) {
+        const menu = document.getElementById('moreMenuPopover');
+        if (moreMenuState.anchorEl === anchorEl && menu.classList.contains('open')) {
+          closeMoreMenu();
+          return;
+        }
+        closeMoreMenu();
+
+        const modes = [
+          { key: 'sequential', label: '逐条背诵' },
+          { key: 'random', label: '随机复习' },
+          { key: 'byDate', label: '按日期复习' }
+        ];
+        menu.innerHTML = modes.map(function (m) {
+          const active = uiState.review.mode === m.key;
+          return '<button type="button" class="more-menu-item' + (active ? ' is-active' : '') + '" data-review-mode="' + m.key + '">' +
+            '<span>' + m.label + '</span>' +
+            (active ? '<span class="more-menu-check">✓</span>' : '') +
+          '</button>';
+        }).join('');
+
+        menu.querySelectorAll('[data-review-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const nextMode = btn.getAttribute('data-review-mode');
+            closeMoreMenu();
+            if (nextMode) {
+              uiState.review.mode = nextMode;
+              rebuildReviewQueue(true);
+              renderReviewView();
+            }
+          });
+        });
+
+        const rect = anchorEl.getBoundingClientRect();
+        const menuW = 148;
+        const left = Math.min(window.innerWidth - menuW - 10, Math.max(10, rect.right - menuW));
+        menu.style.left = left + 'px';
+        menu.style.top = (rect.bottom + 6) + 'px';
+        menu.classList.add('open');
+        anchorEl.classList.add('is-open');
+        moreMenuState = { recordId: '__review_mode__', anchorEl: anchorEl };
+      }
+
       /* ========================
          Navigation & Header
       ======================== */
@@ -3579,10 +3799,29 @@
         };
         left.innerHTML = '<h1 class="top-bar-title">' + titles[uiState.activeTab] + '</h1>';
 
-
+        if (uiState.activeTab === 'review') {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'top-bar-more-btn';
+          moreBtn.id = 'btnReviewModeMenu';
+          moreBtn.setAttribute('aria-label', '切换复习模式');
+          moreBtn.title = '切换复习模式';
+          moreBtn.innerHTML = ICONS.more;
+          moreBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleReviewModeMenu(moreBtn);
+          });
+          right.appendChild(moreBtn);
+        }
       }
 
       function updateTabBar() {
+        const tabs = ['home', 'add', 'review', 'settings'];
+        const activeIdx = Math.max(0, tabs.indexOf(uiState.activeTab));
+        const indicator = document.getElementById('tabPillIndicator');
+        if (indicator) {
+          indicator.style.transform = 'translateX(' + (activeIdx * 100) + '%)';
+        }
         document.querySelectorAll('.tab-item').forEach(function (el) {
           el.classList.toggle('active', el.getAttribute('data-tab') === uiState.activeTab);
         });
@@ -3636,7 +3875,8 @@
         const primaryTrap = traps[0];
         const trapsWithWrong = traps.filter(function (t) { return Boolean(t.wrongText && t.wrongText.trim()); });
         const hasAnyWrong = trapsWithWrong.length > 0;
-        const masteryInfo = getMasteryInfo(rec.mastery);
+        const hasCollapsible = traps.length > 1 || hasAnyWrong;
+        if (hasCollapsible) item.classList.add('has-traps');
         const primaryRightNorm = normalizeForSimilarity(primaryTrap.rightText);
 
         // 1. 顶部核心主干：正确知识点（只显示一次）
@@ -3681,16 +3921,9 @@
           html += '</div></div></div>';
         }
 
-        // 3. 统一紧凑操作底栏
-        const trapPillCount = traps.length > 1 ? traps.length : (hasAnyWrong ? 1 : 0);
+        // 3. 极简操作底栏（去除多余状态标签）
         html +=
           '<div class="record-footer">' +
-            '<div class="record-footer-left">' +
-              '<span class="mastery-pill ' + masteryInfo.cls + '">' + masteryInfo.label + '</span>' +
-              (trapPillCount > 0
-                ? '<button type="button" class="mastery-pill mastery-new trap-peek-btn' + (trapPillCount === 1 ? ' only-when-collapsed' : '') + '" data-action="peek-traps">' + trapPillCount + ' 坑点</button>'
-                : '') +
-            '</div>' +
             '<div class="record-actions">' +
               (hasAnyWrong ? '<button type="button" class="icon-action-btn primary-icon" data-action="highlight" aria-label="高亮" title="标注高亮">' + ICONS.highlight + '</button>' : '') +
               '<button type="button" class="icon-action-btn primary-icon" data-action="supplement" aria-label="补充坑点" title="补充坑点">' + ICONS.plus + '</button>' +
@@ -3701,12 +3934,16 @@
 
         item.innerHTML = html;
 
-        const peekBtn = item.querySelector('[data-action="peek-traps"]');
-        if (peekBtn) peekBtn.addEventListener('click', function () {
-          if (uiState.hideHomeTraps) {
+        if (hasCollapsible) {
+          item.addEventListener('click', function (e) {
+            if (!uiState.hideHomeTraps) return;
+            if (homeSwipeSuppressClick) return;
+            if (e.target.closest('button, a, input, textarea')) return;
+            const sel = window.getSelection ? String(window.getSelection()) : '';
+            if (sel && sel.trim().length > 0) return;
             item.classList.toggle('card-traps-peek');
-          }
-        });
+          });
+        }
         const hlBtn = item.querySelector('[data-action="highlight"]');
         if (hlBtn) hlBtn.addEventListener('click', function () {
           const firstWrong = traps.find(function (t) { return Boolean(t.wrongText && t.wrongText.trim()); }) || traps[0];
@@ -3796,11 +4033,12 @@
         return out;
       }
 
-      function renderCalendar(keepStripScroll) {
+      function renderCalendar(keepStripScroll, smoothCenter) {
         const today = getTodayStr();
         const countMap = getDateCountMap();
         const cursorDate = parseYMD(uiState.calendarCursorDate);
         const monthKey = cursorDate.getFullYear() + '-' + (cursorDate.getMonth() + 1);
+        const modeKey = uiState.calendarExpanded ? 'month' : 'strip';
         document.getElementById('calMonthLabel').textContent =
           cursorDate.getFullYear() + '年' + (cursorDate.getMonth() + 1) + '月';
 
@@ -3812,65 +4050,83 @@
         if (weekdaysRow) weekdaysRow.style.display = uiState.calendarExpanded ? 'grid' : 'none';
 
         const grid = document.getElementById('calGrid');
-        const prevScrollLeft = (keepStripScroll && grid.classList.contains('is-strip') && grid.getAttribute('data-month-key') === monthKey)
-          ? grid.scrollLeft
-          : null;
+        const sameGrid = grid.getAttribute('data-month-key') === monthKey &&
+          grid.getAttribute('data-cal-mode') === modeKey &&
+          grid.children.length > 0;
 
         grid.classList.toggle('is-strip', !uiState.calendarExpanded);
         grid.setAttribute('data-month-key', monthKey);
+        grid.setAttribute('data-cal-mode', modeKey);
 
-        const days = uiState.calendarExpanded
-          ? getMonthDates(uiState.calendarCursorDate)
-          : getCurrentMonthStripDates(uiState.calendarCursorDate);
-
-        grid.innerHTML = '';
         let focusBtn = null;
 
-        days.forEach(function (d) {
-          const cnt = countMap[d.dateStr] || 0;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'cal-day-btn' +
-            (!d.inMonth ? ' other-month' : '') +
-            (d.dateStr === today ? ' is-today' : '') +
-            (d.dateStr === uiState.selectedDate ? ' is-selected' : '') +
-            (cnt > 0 ? ' has-records' : '');
-
-          btn.innerHTML =
-            (!uiState.calendarExpanded ? '<span class="cal-day-wk">' + d.wkLabel + '</span>' : '') +
-            '<span class="cal-day-num">' + d.dayNum + '</span>' +
-            '<span class="cal-day-count">' + (cnt > 0 ? cnt : '') + '</span>';
-
-          if (d.dateStr === uiState.selectedDate || (!focusBtn && d.dateStr === uiState.calendarCursorDate)) {
-            focusBtn = btn;
-          }
-
-          btn.addEventListener('click', function () {
-            if (uiState.selectedDate === d.dateStr) return;
-            uiState.selectedDate = d.dateStr;
-            uiState.calendarCursorDate = d.dateStr;
-            uiState.focusedRecordId = null;
-            renderCalendar(true);
-            renderHomeDayList(true);
+        if (sameGrid) {
+          Array.prototype.forEach.call(grid.children, function (btn) {
+            const dStr = btn.getAttribute('data-date');
+            if (!dStr) return;
+            const cnt = countMap[dStr] || 0;
+            btn.classList.toggle('is-today', dStr === today);
+            btn.classList.toggle('is-selected', dStr === uiState.selectedDate);
+            btn.classList.toggle('has-records', cnt > 0);
+            const cntEl = btn.querySelector('.cal-day-count');
+            if (cntEl) cntEl.textContent = cnt > 0 ? String(cnt) : '';
+            if (dStr === uiState.selectedDate || (!focusBtn && dStr === uiState.calendarCursorDate)) {
+              focusBtn = btn;
+            }
           });
+        } else {
+          const days = uiState.calendarExpanded
+            ? getMonthDates(uiState.calendarCursorDate)
+            : getCurrentMonthStripDates(uiState.calendarCursorDate);
 
-          grid.appendChild(btn);
-        });
+          grid.innerHTML = '';
+          days.forEach(function (d) {
+            const cnt = countMap[d.dateStr] || 0;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-date', d.dateStr);
+            btn.className = 'cal-day-btn' +
+              (!d.inMonth ? ' other-month' : '') +
+              (d.dateStr === today ? ' is-today' : '') +
+              (d.dateStr === uiState.selectedDate ? ' is-selected' : '') +
+              (cnt > 0 ? ' has-records' : '');
+
+            btn.innerHTML =
+              (!uiState.calendarExpanded ? '<span class="cal-day-wk">' + d.wkLabel + '</span>' : '') +
+              '<span class="cal-day-num">' + d.dayNum + '</span>' +
+              '<span class="cal-day-count">' + (cnt > 0 ? cnt : '') + '</span>';
+
+            if (d.dateStr === uiState.selectedDate || (!focusBtn && d.dateStr === uiState.calendarCursorDate)) {
+              focusBtn = btn;
+            }
+
+            btn.addEventListener('click', function () {
+              if (uiState.selectedDate === d.dateStr) return;
+              uiState.selectedDate = d.dateStr;
+              uiState.calendarCursorDate = d.dateStr;
+              uiState.focusedRecordId = null;
+              renderCalendar(true, false);
+              renderHomeDayList(true);
+            });
+
+            grid.appendChild(btn);
+          });
+        }
 
         const wrap = document.getElementById('calGridWrap');
         wrap.style.maxHeight = uiState.calendarExpanded ? '270px' : '64px';
 
         if (!uiState.calendarExpanded) {
-          if (prevScrollLeft !== null) {
-            grid.scrollLeft = prevScrollLeft;
-          } else {
-            const targetBtn = focusBtn || grid.firstElementChild;
-            if (targetBtn) {
-              requestAnimationFrame(function () {
-                const targetLeft = targetBtn.offsetLeft - (grid.clientWidth - targetBtn.offsetWidth) / 2;
-                grid.scrollLeft = Math.max(0, targetLeft);
-              });
-            }
+          const targetBtn = focusBtn || grid.firstElementChild;
+          if (targetBtn && (!keepStripScroll || smoothCenter)) {
+            requestAnimationFrame(function () {
+              const targetLeft = Math.max(0, targetBtn.offsetLeft - (grid.clientWidth - targetBtn.offsetWidth) / 2);
+              if (smoothCenter && grid.scrollTo) {
+                grid.scrollTo({ left: targetLeft, behavior: 'smooth' });
+              } else {
+                grid.scrollLeft = targetLeft;
+              }
+            });
           }
         }
       }
@@ -3899,7 +4155,7 @@
 
         const listEl = document.getElementById('homeDayRecordList');
         listEl.classList.toggle('traps-collapsed', Boolean(uiState.hideHomeTraps));
-        listEl.classList.remove('list-swap');
+        listEl.classList.remove('list-swap', 'list-swap-next', 'list-swap-prev');
         listEl.innerHTML = '';
 
         if (!records.length) {
@@ -3922,8 +4178,25 @@
 
         if (animateSwap) {
           void listEl.offsetWidth;
-          listEl.classList.add('list-swap');
+          if (animateSwap === 'next') {
+            listEl.classList.add('list-swap-next');
+          } else if (animateSwap === 'prev') {
+            listEl.classList.add('list-swap-prev');
+          } else {
+            listEl.classList.add('list-swap');
+          }
         }
+      }
+
+      function shiftSelectedDate(deltaDays) {
+        const cur = parseYMD(uiState.selectedDate);
+        cur.setDate(cur.getDate() + deltaDays);
+        const nextStr = formatYMD(cur);
+        uiState.selectedDate = nextStr;
+        uiState.calendarCursorDate = nextStr;
+        uiState.focusedRecordId = null;
+        renderCalendar(false, true);
+        renderHomeDayList(deltaDays > 0 ? 'next' : 'prev');
       }
 
       function renderHomeView(animateSwap) {
@@ -5146,66 +5419,117 @@
 
       function advanceReviewCard(nextIdx, direction) {
         const cardEl = document.querySelector('#reviewStage .review-card');
+        const enterDir = direction === 'right' ? 'prev' : 'next';
         if (cardEl) {
-          cardEl.classList.add(direction === 'right' ? 'card-exit-right' : 'card-exit-left');
+          cardEl.style.transition = 'transform 0.14s ease-out, opacity 0.12s ease-out';
+          void cardEl.offsetWidth;
+          cardEl.style.transform = direction === 'right' ? 'translateX(48%)' : 'translateX(-48%)';
+          cardEl.style.opacity = '0';
           setTimeout(function () {
             uiState.review.index = nextIdx;
             uiState.review.revealed = false;
-            uiState.review.animateEnter = true;
+            uiState.review.animateEnter = enterDir;
             renderReviewView();
-          }, 150);
+          }, 145);
         } else {
           uiState.review.index = nextIdx;
           uiState.review.revealed = false;
+          uiState.review.animateEnter = enterDir;
           renderReviewView();
         }
       }
 
-      function bindSwipeToReviewCard(cardEl, hasPrev, canReveal) {
+      function bindSwipeToReviewStage(stageEl, cardEl, hasPrev, canReveal) {
+        if (!stageEl || !cardEl) return;
+        const swipeTarget = stageEl.querySelector('.review-card-scroll') || stageEl;
         let startX = 0;
         let startY = 0;
-        let dx = 0;
+        let startTime = 0;
+        let lastDx = 0;
         let tracking = false;
+        let decided = false;
+        let isHorizontal = false;
+        let suppressClick = false;
 
-        cardEl.addEventListener('touchstart', function (e) {
-          if (e.touches.length !== 1) return;
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-          dx = 0;
+        swipeTarget.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          if (t.clientX < 18) return; // 避开 iOS 边缘返回手势
+          startX = t.clientX;
+          startY = t.clientY;
+          startTime = Date.now();
+          lastDx = 0;
           tracking = true;
+          decided = false;
+          isHorizontal = false;
         }, { passive: true });
 
-        cardEl.addEventListener('touchmove', function (e) {
-          if (!tracking) return;
-          const curX = e.touches[0].clientX - startX;
-          const curY = e.touches[0].clientY - startY;
-          if (Math.abs(curY) > Math.abs(curX) && Math.abs(curX) < 12) {
-            tracking = false;
-            return;
+        swipeTarget.addEventListener('touchmove', function (e) {
+          if (!tracking || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const curX = t.clientX - startX;
+          const curY = t.clientY - startY;
+          lastDx = curX;
+
+          if (!decided) {
+            if (Math.abs(curX) < 10 && Math.abs(curY) < 10) return;
+            decided = true;
+            if (Math.abs(curX) > Math.abs(curY) * 1.2) {
+              isHorizontal = true;
+              cardEl.classList.add('dragging');
+            } else {
+              tracking = false;
+              return;
+            }
           }
-          if (Math.abs(curX) > 10) {
-            dx = curX;
-            cardEl.classList.add('dragging');
-            cardEl.style.transform = 'translateX(' + Math.max(-70, Math.min(70, dx * 0.45)) + 'px)';
+
+          if (isHorizontal) {
+            const factor = (curX > 0 && !hasPrev) ? 0.16 : 0.72;
+            const maxShift = Math.max(140, window.innerWidth * 0.55);
+            const clamped = Math.max(-maxShift, Math.min(maxShift, curX * factor));
+            const fade = Math.max(0.45, 1 - Math.abs(clamped) / (window.innerWidth * 0.9));
+            cardEl.style.transform = 'translateX(' + clamped.toFixed(1) + 'px)';
+            cardEl.style.opacity = String(fade);
           }
         }, { passive: true });
 
-        cardEl.addEventListener('touchend', function () {
+        function finishCardSwipe(cancelled) {
           if (!tracking) return;
           tracking = false;
           cardEl.classList.remove('dragging');
-          cardEl.style.transform = '';
-          if (dx < -55) {
-            advanceReviewCard(uiState.review.index + 1, 'left');
-          } else if (dx > 55 && hasPrev) {
-            advanceReviewCard(uiState.review.index - 1, 'right');
+          if (cancelled || !isHorizontal) {
+            cardEl.style.transform = '';
+            cardEl.style.opacity = '';
+            return;
           }
-        });
 
-        // 点击卡片正文区也可顺手揭晓答案
+          const dt = Date.now() - startTime;
+          const triggered = Math.abs(lastDx) >= 48 || (Math.abs(lastDx) >= 32 && dt < 260);
+          if (triggered && lastDx < 0) {
+            suppressClick = true;
+            setTimeout(function () { suppressClick = false; }, 260);
+            advanceReviewCard(uiState.review.index + 1, 'left');
+            return;
+          }
+          if (triggered && lastDx > 0 && hasPrev) {
+            suppressClick = true;
+            setTimeout(function () { suppressClick = false; }, 260);
+            advanceReviewCard(uiState.review.index - 1, 'right');
+            return;
+          }
+
+          cardEl.style.transform = '';
+          cardEl.style.opacity = '';
+        }
+
+        swipeTarget.addEventListener('touchend', function () { finishCardSwipe(false); }, { passive: true });
+        swipeTarget.addEventListener('touchcancel', function () { finishCardSwipe(true); }, { passive: true });
+
+        // 轻点卡片或空白区域也可顺手揭晓答案
         if (canReveal) {
-          cardEl.addEventListener('click', function () {
-            if (Math.abs(dx) > 10) return;
+          swipeTarget.addEventListener('click', function (e) {
+            if (suppressClick || Math.abs(lastDx) > 10) return;
+            if (e.target.closest('button, a, input, select')) return;
             uiState.review.revealed = true;
             renderReviewView();
           });
@@ -5214,19 +5538,21 @@
 
       function renderReviewView() {
         const mode = uiState.review.mode;
-        const modeIdx = mode === 'sequential' ? 0 : (mode === 'random' ? 1 : 2);
-        document.getElementById('modeSequential').classList.toggle('active', mode === 'sequential');
-        document.getElementById('modeRandom').classList.toggle('active', mode === 'random');
-        document.getElementById('modeByDate').classList.toggle('active', mode === 'byDate');
-        updateSegmentedThumb('reviewSegThumb', modeIdx, 3);
-        document.getElementById('togglePriorityWeak').checked = uiState.review.priorityWeak;
+        const modeNames = { sequential: '逐条背诵', random: '随机复习', byDate: '按日期复习' };
+        const modeLabelEl = document.getElementById('reviewModeLabel');
+        if (modeLabelEl) modeLabelEl.textContent = modeNames[mode] || '逐条背诵';
+        const priorityBtn = document.getElementById('btnPriorityWeak');
+        if (priorityBtn) {
+          priorityBtn.classList.toggle('active', Boolean(uiState.review.priorityWeak));
+          priorityBtn.setAttribute('aria-pressed', uiState.review.priorityWeak ? 'true' : 'false');
+        }
 
         const dateRow = document.getElementById('reviewDatePickerRow');
         const dateSelect = document.getElementById('reviewDateSelect');
         const groups = getGroupedDates();
 
         if (mode === 'byDate') {
-          dateRow.style.display = 'flex';
+          dateRow.style.display = 'inline-flex';
           dateSelect.innerHTML = '';
           groups.forEach(function (g) {
             const opt = document.createElement('option');
@@ -5244,7 +5570,7 @@
 
         if (!queue.length) {
           stage.innerHTML =
-            '<div class="review-card-scroll"><div class="review-card"><div class="empty-state" style="margin:auto;">' +
+            '<div class="review-card-scroll"><div class="review-card is-empty-card"><div class="empty-state" style="margin:auto;">' +
               '<p class="empty-state-title">暂无可复习的内容</p>' +
               '<button type="button" class="btn btn-primary btn-sm" id="btnReviewGoAdd">去录入</button>' +
             '</div></div></div>';
@@ -5255,7 +5581,7 @@
         if (uiState.review.index >= queue.length) {
           stage.innerHTML =
             '<div class="review-progress-track"><div class="review-progress-fill" style="width:100%;"></div></div>' +
-            '<div class="review-card-scroll"><div class="review-card card-enter"><div class="empty-state" style="margin:auto;">' +
+            '<div class="review-card-scroll"><div class="review-card is-empty-card card-enter"><div class="empty-state" style="margin:auto;">' +
               '<p class="empty-state-title">本轮复习已完成</p>' +
               '<p class="empty-state-desc">共复习 ' + queue.length + ' 条 · 今日累计 ' + (store.reviewLogs[getTodayStr()] || 0) + ' 次</p>' +
               '<button type="button" class="btn btn-primary" id="btnRestartReview">再复习一轮</button>' +
@@ -5283,7 +5609,9 @@
         const masteryInfo = getMasteryInfo(rec.mastery);
         const showAnswer = !hasAnyWrong || uiState.review.revealed;
         const pct = Math.round((uiState.review.index / queue.length) * 100);
-        const enterCls = uiState.review.animateEnter ? ' card-enter' : '';
+        const enterCls = uiState.review.animateEnter === 'prev'
+          ? ' card-enter-prev'
+          : (uiState.review.animateEnter ? ' card-enter-next' : '');
         uiState.review.animateEnter = false;
 
         let cardBodyHtml = '';
@@ -5323,8 +5651,7 @@
         const dockMainHtml = !showAnswer
           ? '<button type="button" class="btn btn-primary btn-block" id="btnRevealAnswer">揭晓答案</button>'
           : '<div class="mastery-grid">' +
-              '<button type="button" class="mastery-btn mastery-btn-unfamiliar" data-rate="unfamiliar">不认识</button>' +
-              '<button type="button" class="mastery-btn mastery-btn-vague" data-rate="vague">模糊</button>' +
+              '<button type="button" class="mastery-btn mastery-btn-unfamiliar" data-rate="unfamiliar">忘记了</button>' +
               '<button type="button" class="mastery-btn mastery-btn-mastered" data-rate="mastered">已掌握</button>' +
             '</div>';
 
@@ -5338,18 +5665,14 @@
               '</div>' +
               '<div class="review-card-body">' + cardBodyHtml + '</div>' +
             '</div>' +
+            '<div class="review-swipe-hint">' + (!showAnswer ? '轻点卡片揭晓答案 · ' : '') + '左右滑切换上 / 下一条</div>' +
           '</div>' +
           '<div class="review-dock">' +
             dockMainHtml +
-            '<div class="review-nav-bar">' +
-              '<button type="button" class="text-action-btn" id="btnReviewPrev" style="font-size:13px;"' + (uiState.review.index === 0 ? ' disabled' : '') + '>上一条</button>' +
-              (hasAnyWrong ? '<button type="button" class="text-action-btn primary-link" id="btnReviewHighlight" style="font-size:13px;">高亮</button>' : '<span></span>') +
-              '<button type="button" class="text-action-btn" id="btnReviewNext" style="font-size:13px;">跳过</button>' +
-            '</div>' +
           '</div>';
 
         const cardEl = stage.querySelector('.review-card');
-        if (cardEl) bindSwipeToReviewCard(cardEl, uiState.review.index > 0, !showAnswer);
+        if (cardEl) bindSwipeToReviewStage(stage, cardEl, uiState.review.index > 0, !showAnswer);
 
         const revealBtn = document.getElementById('btnRevealAnswer');
         if (revealBtn) {
@@ -5364,15 +5687,6 @@
             rateCurrentCard(rec.id, btn.getAttribute('data-rate'));
           });
         });
-
-        document.getElementById('btnReviewPrev').addEventListener('click', function () {
-          if (uiState.review.index > 0) advanceReviewCard(uiState.review.index - 1, 'right');
-        });
-        document.getElementById('btnReviewNext').addEventListener('click', function () {
-          advanceReviewCard(uiState.review.index + 1, 'left');
-        });
-        const hlBtn = document.getElementById('btnReviewHighlight');
-        if (hlBtn) hlBtn.addEventListener('click', function () { openHighlightModal(rec.id, trapsWithWrong[0].id); });
       }
 
       function rateCurrentCard(recordId, mastery) {
@@ -5606,6 +5920,108 @@
           renderCurrentView();
         });
 
+        // 首页词条区域左右滑动切换上一天 / 下一天（避开上方日历横滑区）
+        (function bindHomeDaySwipe() {
+          const homeView = document.getElementById('view-home');
+          const listEl = document.getElementById('homeDayRecordList');
+          if (!homeView || !listEl) return;
+
+          let startX = 0;
+          let startY = 0;
+          let startTime = 0;
+          let lastDx = 0;
+          let tracking = false;
+          let isHorizontal = false;
+          let decided = false;
+
+          homeView.addEventListener('touchstart', function (e) {
+            if (uiState.activeTab !== 'home') return;
+            if (!e.touches || e.touches.length !== 1) return;
+            if (e.target.closest('.calendar-card, .stats-strip, input, textarea, select')) return;
+            const t = e.touches[0];
+            if (t.clientX < 18) return; // 避开 iOS 系统边缘返回手势
+            startX = t.clientX;
+            startY = t.clientY;
+            startTime = Date.now();
+            lastDx = 0;
+            tracking = true;
+            isHorizontal = false;
+            decided = false;
+          }, { passive: true });
+
+          let homeSwipeBusy = false;
+
+          homeView.addEventListener('touchmove', function (e) {
+            if (!tracking || homeSwipeBusy || !e.touches || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dx = t.clientX - startX;
+            const dy = t.clientY - startY;
+            lastDx = dx;
+
+            if (!decided) {
+              if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+              decided = true;
+              if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+                isHorizontal = true;
+                listEl.classList.add('dragging');
+              } else {
+                tracking = false;
+                return;
+              }
+            }
+
+            if (isHorizontal) {
+              const maxShift = Math.max(140, window.innerWidth * 0.55);
+              const clamped = Math.max(-maxShift, Math.min(maxShift, dx * 0.72));
+              const fade = Math.max(0.45, 1 - Math.abs(clamped) / (window.innerWidth * 0.9));
+              listEl.style.transform = 'translateX(' + clamped.toFixed(1) + 'px)';
+              listEl.style.opacity = String(fade);
+            }
+          }, { passive: true });
+
+          function finishSwipe(cancelled) {
+            if (!tracking) return;
+            tracking = false;
+            listEl.classList.remove('dragging');
+            if (cancelled || !isHorizontal || homeSwipeBusy) {
+              listEl.style.transform = '';
+              listEl.style.opacity = '';
+              return;
+            }
+
+            const dt = Date.now() - startTime;
+            const triggered = Math.abs(lastDx) >= 48 || (Math.abs(lastDx) >= 32 && dt < 260);
+            if (triggered) {
+              homeSwipeBusy = true;
+              homeSwipeSuppressClick = true;
+              setTimeout(function () { homeSwipeSuppressClick = false; }, 320);
+              closeMoreMenu();
+              const delta = lastDx > 0 ? -1 : 1; // 右滑上一天，左滑下一天
+              listEl.style.transition = 'transform 0.14s ease-out, opacity 0.12s ease-out';
+              void listEl.offsetWidth;
+              listEl.style.transform = delta > 0 ? 'translateX(-48%)' : 'translateX(48%)';
+              listEl.style.opacity = '0';
+              setTimeout(function () {
+                listEl.style.transition = 'none';
+                listEl.style.transform = '';
+                listEl.style.opacity = '';
+                shiftSelectedDate(delta);
+                requestAnimationFrame(function () {
+                  listEl.style.transition = '';
+                  homeSwipeBusy = false;
+                });
+              }, 145);
+              return;
+            }
+
+            listEl.style.transform = '';
+            listEl.style.opacity = '';
+          }
+
+          homeView.addEventListener('touchend', function () { finishSwipe(false); }, { passive: true });
+          homeView.addEventListener('touchcancel', function () { finishSwipe(true); }, { passive: true });
+        })();
+
         document.querySelectorAll('[data-density-set]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const mode = btn.getAttribute('data-density-set');
@@ -5793,11 +6209,9 @@
         document.getElementById('btnSaveEdit').addEventListener('click', saveEditedRecord);
         document.getElementById('editModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeEditModal(); });
 
-        document.getElementById('modeSequential').addEventListener('click', function () { uiState.review.mode = 'sequential'; rebuildReviewQueue(true); renderReviewView(); });
-        document.getElementById('modeRandom').addEventListener('click', function () { uiState.review.mode = 'random'; rebuildReviewQueue(true); renderReviewView(); });
-        document.getElementById('modeByDate').addEventListener('click', function () { uiState.review.mode = 'byDate'; rebuildReviewQueue(true); renderReviewView(); });
+        // 复习模式切换已收进顶部「…」菜单
         document.getElementById('reviewDateSelect').addEventListener('change', function (e) { uiState.review.selectedDate = e.target.value; rebuildReviewQueue(true); renderReviewView(); });
-        document.getElementById('togglePriorityWeak').addEventListener('change', function (e) { uiState.review.priorityWeak = e.target.checked; rebuildReviewQueue(true); renderReviewView(); });
+        document.getElementById('btnPriorityWeak').addEventListener('click', function () { uiState.review.priorityWeak = !uiState.review.priorityWeak; rebuildReviewQueue(true); renderReviewView(); });
 
         document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
         document.getElementById('btnCopyJson').addEventListener('click', copyJsonToClipboard);
