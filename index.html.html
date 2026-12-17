@@ -1990,16 +1990,209 @@
       margin-bottom: 6px;
     }
 
+    .hl-char {
+      display: inline;
+      padding: 2px 0;
+      cursor: pointer;
+      border-radius: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .hl-char.hl-wrong {
+      background: var(--hl-wrong-bg);
+      color: var(--hl-wrong-text);
+      font-weight: 600;
+      box-shadow: inset 0 -1.5px 0 var(--hl-wrong-border);
+    }
+
+    .hl-char.hl-right {
+      background: var(--hl-right-bg);
+      color: var(--hl-right-text);
+      font-weight: 600;
+      box-shadow: inset 0 -1.5px 0 var(--hl-right-border);
+    }
+
+    .hl-char.hl-seg-start {
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+      padding-left: 2px;
+    }
+
+    .hl-char.hl-seg-end {
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+      padding-right: 2px;
+    }
+
     .hl-selectable {
-      font-size: 16.5px;
-      line-height: 1.82;
+      font-size: 18.5px;
+      line-height: 2.15;
       color: var(--text-primary);
       white-space: pre-wrap;
       word-break: break-word;
-      user-select: text;
-      -webkit-user-select: text;
-      -webkit-touch-callout: default;
-      padding: 2px 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      padding: 6px 2px;
+    }
+
+    .hl-box {
+      transition: box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hl-box.is-painting-wrong {
+      box-shadow: 0 0 0 2px var(--hl-wrong-border);
+    }
+
+    .hl-box.is-painting-right {
+      box-shadow: 0 0 0 2px var(--hl-right-border);
+    }
+
+    .hl-box.is-painting-erase {
+      box-shadow: 0 0 0 2px var(--text-tertiary);
+    }
+
+    @keyframes hlLoupeArmPop {
+      0% { transform: translate(-50%, 0) scale(1); }
+      45% { transform: translate(-50%, 0) scale(1.07); }
+      100% { transform: translate(-50%, 0) scale(1); }
+    }
+
+    .hl-loupe {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      z-index: 260;
+      pointer-events: none;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.10);
+      transform: translate(-50%, 0) scale(0.84);
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.14s var(--ease-ios);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: left, top, transform, opacity;
+    }
+
+    .hl-loupe.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .hl-loupe.armed-pop {
+      animation: hlLoupeArmPop 0.2s var(--ease-ios);
+    }
+
+    .hl-loupe-lens {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--separator-strong);
+    }
+
+    .hl-loupe-lens::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0) 56%);
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hl-loupe-viewport {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      font-size: 18.5px;
+      line-height: 2.15;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 6px 2px;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hl-loupe-caret {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2.5px;
+      height: 30px;
+      border-radius: 2px;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+      opacity: 0.72;
+      z-index: 3;
+      pointer-events: none;
+      transition: background-color 0.14s ease, height 0.14s ease, opacity 0.14s ease;
+    }
+
+    .hl-loupe.loupe-wrong .hl-loupe-caret {
+      background: var(--hl-wrong-border);
+      opacity: 0.9;
+    }
+
+    .hl-loupe.loupe-right .hl-loupe-caret {
+      background: var(--hl-right-border);
+      opacity: 0.9;
+    }
+
+    .hl-loupe.loupe-erase .hl-loupe-caret {
+      background: var(--text-secondary);
+      opacity: 0.85;
+    }
+
+    .hl-loupe-ring {
+      position: absolute;
+      inset: -2px;
+      width: calc(100% + 4px);
+      height: calc(100% + 4px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hl-loupe-ring-track {
+      fill: none;
+      stroke: rgba(120, 120, 128, 0.14);
+      stroke-width: 2.5;
+    }
+
+    .hl-loupe-ring-prog {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-dasharray: 339.29;
+      stroke-dashoffset: 339.29;
+    }
+
+    .hl-loupe.loupe-wrong .hl-loupe-ring-prog {
+      stroke: var(--hl-wrong-border);
+    }
+
+    .hl-loupe.loupe-right .hl-loupe-ring-prog {
+      stroke: var(--hl-right-border);
+    }
+
+    .hl-loupe.loupe-erase .hl-loupe-ring-prog {
+      stroke: var(--text-secondary);
     }
 
     .hl-selectable mark {
@@ -2240,7 +2433,7 @@
       border: 1px solid rgba(255, 255, 255, 0.82);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 30;
     }
 
@@ -2255,7 +2448,7 @@
       top: 4px;
       bottom: 4px;
       left: 4px;
-      width: calc((100% - 8px) / 4);
+      width: calc((100% - 8px) / 5);
       border-radius: 999px;
       background: rgba(120, 120, 128, 0.14);
       box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.65);
@@ -2352,6 +2545,253 @@
         box-shadow: 0 0 0 0.5px var(--separator);
       }
     }
+
+    /* Knowledge Base (知识库) */
+    .notes-toolbar {
+      padding: 10px 16px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-page);
+    }
+
+    .notes-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .notes-search-icon {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      stroke: var(--text-tertiary);
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .notes-search-input {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      border: 0.5px solid var(--separator);
+      background: var(--surface);
+      color: var(--text-primary);
+      padding: 0 32px 0 32px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .notes-search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .notes-search-clear {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notes-search-clear.show {
+      display: flex;
+    }
+
+    .notes-tag-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .notes-tag-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .notes-tag-pill {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid var(--separator);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .notes-tag-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .notes-list {
+      padding: 4px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 0.5px solid var(--separator);
+      padding: 13px 14px 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease;
+    }
+
+    .note-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .note-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .note-pin-dot {
+      color: var(--accent);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .note-card-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .note-tag-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 0.5px solid var(--separator);
+    }
+
+    .note-card-body {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .note-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .note-card-date {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .note-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .note-quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .note-quick-tag-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 0.5px solid var(--separator);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .note-quick-tag-chip:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note-detail-content {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 4px 2px 14px;
+    }
+
+    .note-detail-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .top-bar-text-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
   </style>
 </head>
 <body class="density-compact">
@@ -2587,6 +3027,18 @@
           </button>
         </div>
       </section>
+      <!-- VIEW 5: KNOWLEDGE BASE (知识库) -->
+      <section class="view" id="view-notes" aria-label="知识库">
+        <div class="notes-toolbar">
+          <div class="notes-search-wrap">
+            <svg class="notes-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="text" class="notes-search-input" id="notesSearchInput" placeholder="搜索知识点内容或专题…" />
+            <button type="button" class="notes-search-clear" id="btnNotesSearchClear" aria-label="清空搜索">×</button>
+          </div>
+          <div class="notes-tag-bar" id="notesTagFilter"></div>
+        </div>
+        <div class="notes-list" id="notesList"></div>
+      </section>
     </main>
 
     <!-- Bottom Tab Navigation -->
@@ -2603,6 +3055,10 @@
       <button type="button" class="tab-item" data-tab="review">
         <svg class="tab-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>复习</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="notes">
+        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>知识库</span>
       </button>
       <button type="button" class="tab-item" data-tab="settings">
         <svg class="tab-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2680,12 +3136,12 @@
       </div>
       <div class="modal-body">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-          <p class="hl-instruction" style="margin-bottom:0;">选中文字标红/绿，点高亮词可取消。</p>
+          <p class="hl-instruction" style="margin-bottom:0;">长按出放大镜瞄准，停稳锁定后滑动标色/擦除。</p>
           <button type="button" class="mini-link-btn" id="btnAutoDiffHighlight" style="flex-shrink:0;">自动对比标亮</button>
         </div>
         <div class="hl-trap-tabs" id="hlTrapTabs" style="display: none;"></div>
 
-        <div class="hl-box">
+        <div class="hl-box" id="hlWrongBox">
           <div class="hl-box-head">
             <span class="inline-tag inline-tag-wrong" style="margin: 0;">错</span>
             <button type="button" class="text-action-btn" id="btnClearWrongHl" style="padding: 2px 6px; font-size: 12px;">清除红标</button>
@@ -2703,12 +3159,7 @@
           <div class="hl-chips" id="hlRightChips" style="display: none;"></div>
         </div>
       </div>
-      <div class="hl-toolbar">
-        <div class="hl-selection-status" id="hlSelectionStatus">请在上方文本中选中需要高亮的词句</div>
-        <div class="hl-toolbar-btns">
-          <button type="button" class="btn btn-primary btn-block" id="btnApplyHighlight" disabled>高亮选中内容</button>
-        </div>
-      </div>
+
     </div>
   </div>
 
@@ -2779,6 +3230,70 @@
       <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
       <span>删除词条</span>
     </button>
+  </div>
+
+  <!-- Floating Highlighter Loupe -->
+  <!-- Knowledge Note Editor Sheet -->
+  <div class="modal-backdrop" id="noteEditorModal" role="dialog" aria-modal="true" aria-labelledby="noteEditorTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="sheet-grabber"></div>
+        <div class="modal-header-row">
+          <button type="button" class="text-action-btn" id="btnCancelNoteEditor">取消</button>
+          <h2 class="modal-title" id="noteEditorTitle">新建知识点</h2>
+          <button type="button" class="text-action-btn primary-link" id="btnSaveNoteEditor" style="font-weight: 600;">保存</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="note-editor" style="border-radius: 10px; border: 0.5px solid var(--separator); overflow: hidden; margin-bottom: 10px;">
+          <div class="note-row">
+            <div class="note-label">
+              <span>知识点内容</span>
+              <button type="button" class="mini-link-btn neutral-pill" id="btnPasteNoteContent">粘贴</button>
+            </div>
+            <textarea id="noteContentInput" placeholder="直接粘贴或输入需要单独记忆的知识点…" style="min-height: 180px;"></textarea>
+          </div>
+          <div class="note-row">
+            <div class="note-label"><span>专题分类（选填）</span></div>
+            <input type="text" id="noteTagInput" placeholder="选填，如：时政 / 党建 / 经济 / 法治" style="width:100%;border:none;background:transparent;font-size:14px;color:var(--text-primary);outline:none;font-family:inherit;padding:2px 0;" />
+            <div class="note-quick-tags" id="noteQuickTags"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Note Detail Sheet -->
+  <div class="modal-backdrop" id="noteDetailModal" role="dialog" aria-modal="true" aria-labelledby="noteDetailTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="sheet-grabber"></div>
+        <div class="modal-header-row">
+          <button type="button" class="text-action-btn" id="btnNoteDetailEdit">编辑</button>
+          <h2 class="modal-title" id="noteDetailTitle">知识点详情</h2>
+          <button type="button" class="text-action-btn primary-link" id="btnCloseNoteDetail" style="font-weight: 600;">完成</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="note-detail-meta" id="noteDetailMeta"></div>
+        <div class="note-detail-content" id="noteDetailContent"></div>
+        <div class="note-detail-actions">
+          <button type="button" class="btn btn-neutral" id="btnNoteDetailPin" style="flex:1;">置顶</button>
+          <button type="button" class="btn btn-secondary" id="btnNoteDetailDelete">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hl-loupe" id="hlLoupe" aria-hidden="true">
+    <div class="hl-loupe-lens">
+      <div class="hl-loupe-viewport" id="hlLoupeViewport"></div>
+      <div class="hl-loupe-caret" aria-hidden="true"></div>
+    </div>
+    <svg class="hl-loupe-ring" viewBox="0 0 116 116" aria-hidden="true">
+      <circle class="hl-loupe-ring-track" cx="58" cy="58" r="54"></circle>
+      <circle class="hl-loupe-ring-prog" id="hlLoupeRingProg" cx="58" cy="58" r="54"></circle>
+    </svg>
   </div>
 
   <!-- Toast Notification -->
@@ -3213,7 +3728,38 @@
               lastReviewedAt: null
             })
           ],
+          notes: [
+            {
+              id: 'note_starter_1',
+              tag: '时政',
+              content: '进一步全面深化改革的总目标是继续完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。\n到二〇三五年，全面建成高水平社会主义市场经济体制，中国特色社会主义制度更加完善。',
+              highlights: [{ start: 32, end: 46 }],
+              date: today,
+              pinned: true,
+              createdAt: now - 3600000,
+              updatedAt: now - 3600000
+            }
+          ],
           reviewLogs: {}
+        };
+      }
+
+      function sanitizeNote(n) {
+        if (!n || typeof n !== 'object') return null;
+        const rawContent = String(n.content || '').trim();
+        const rawTitle = String(n.title || '').trim();
+        const content = rawContent || rawTitle;
+        if (!content) return null;
+        const now = Date.now();
+        return {
+          id: typeof n.id === 'string' && n.id ? n.id : ('note_' + now + '_' + Math.random().toString(36).slice(2, 7)),
+          tag: String(n.tag || '').trim(),
+          content: content,
+          highlights: normalizeRanges(n.highlights, content.length),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(n.date || '')) ? String(n.date) : getTodayStr(),
+          pinned: Boolean(n.pinned),
+          createdAt: Number(n.createdAt) || now,
+          updatedAt: Number(n.updatedAt) || now
         };
       }
 
@@ -3228,13 +3774,14 @@
           const parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.records)) {
             showToast('检测到本地数据格式异常，已安全重置');
-            const fresh = { version: 2, records: [], reviewLogs: {} };
+            const fresh = { version: 2, records: [], notes: [], reviewLogs: {} };
             saveStateToStorage(fresh);
             return fresh;
           }
           const records = parsed.records.map(sanitizeRecord).filter(Boolean);
+          const notes = Array.isArray(parsed.notes) ? parsed.notes.map(sanitizeNote).filter(Boolean) : [];
           const reviewLogs = parsed.reviewLogs && typeof parsed.reviewLogs === 'object' ? parsed.reviewLogs : {};
-          return { version: 2, records: records, reviewLogs: reviewLogs };
+          return { version: 2, records: records, notes: notes, reviewLogs: reviewLogs };
         } catch (err) {
           showToast('本地存储读取受限，当前仅在内存中运行');
           return createStarterData();
@@ -3333,7 +3880,11 @@
           revealed: false,
           animateEnter: false
         },
-        highlightModal: { recordId: null, trapId: null, pendingSelection: null },
+        highlightModal: { recordId: null, trapId: null, noteId: null, pendingSelection: null },
+        notesSearch: '',
+        notesTag: 'all',
+        editingNoteId: null,
+        viewingNoteId: null,
         editModal: { recordId: null },
         similarityModal: {
           source: null,
@@ -3386,6 +3937,24 @@
         return /^[\s\u3000，。、；：！？“”‘’（）()《》〈〉【】\[\]—…·,.!?;:'"\-]+$/.test(str);
       }
 
+      const zhWordSegmenter = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+        ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+        : null;
+
+      function tokenizeForDiff(str) {
+        const tokens = [];
+        if (zhWordSegmenter) {
+          for (const seg of zhWordSegmenter.segment(str)) {
+            tokens.push({ text: seg.segment, start: seg.index, end: seg.index + seg.segment.length });
+          }
+          return tokens;
+        }
+        for (let i = 0; i < str.length; i++) {
+          tokens.push({ text: str[i], start: i, end: i + 1 });
+        }
+        return tokens;
+      }
+
       function computeAutoDiffHighlights(wrongText, rightText) {
         const w = String(wrongText || '');
         const r = String(rightText || '');
@@ -3393,39 +3962,47 @@
           return { wrongHighlights: [], rightHighlights: [] };
         }
 
-        let prefix = 0;
+        const wToks = tokenizeForDiff(w);
+        const rToks = tokenizeForDiff(r);
         const minLen = Math.min(w.length, r.length);
-        while (prefix < minLen && w[prefix] === r[prefix]) prefix++;
+
+        let prefix = 0;
+        const minTok = Math.min(wToks.length, rToks.length);
+        let matchedChars = 0;
+        while (prefix < minTok && wToks[prefix].text === rToks[prefix].text) {
+          matchedChars += wToks[prefix].text.length;
+          prefix++;
+        }
 
         let suffix = 0;
         while (
-          suffix < (minLen - prefix) &&
-          w[w.length - 1 - suffix] === r[r.length - 1 - suffix]
+          suffix < (minTok - prefix) &&
+          wToks[wToks.length - 1 - suffix].text === rToks[rToks.length - 1 - suffix].text
         ) {
+          matchedChars += wToks[wToks.length - 1 - suffix].text.length;
           suffix++;
         }
 
-        const wMid = w.slice(prefix, w.length - suffix);
-        const rMid = r.slice(prefix, r.length - suffix);
+        const wMid = wToks.slice(prefix, wToks.length - suffix);
+        const rMid = rToks.slice(prefix, rToks.length - suffix);
 
         const wrongRaw = [];
         const rightRaw = [];
-        let matchedLen = prefix + suffix;
 
         if (wMid.length === 0 || rMid.length === 0) {
-          if (wMid.length > 0) wrongRaw.push({ start: prefix, end: w.length - suffix });
-          if (rMid.length > 0) rightRaw.push({ start: prefix, end: r.length - suffix });
+          if (wMid.length > 0) wrongRaw.push({ start: wMid[0].start, end: wMid[wMid.length - 1].end });
+          if (rMid.length > 0) rightRaw.push({ start: rMid[0].start, end: rMid[rMid.length - 1].end });
         } else if (wMid.length * rMid.length <= 200000) {
           const m = wMid.length;
           const n = rMid.length;
           const dp = new Uint16Array((m + 1) * (n + 1));
           const stride = n + 1;
           for (let i = m - 1; i >= 0; i--) {
-            const wi = wMid.charCodeAt(i);
+            const wt = wMid[i].text;
             const row = i * stride;
             const nextRow = (i + 1) * stride;
             for (let j = n - 1; j >= 0; j--) {
-              if (wi === rMid.charCodeAt(j)) {
+              if (wt === rMid[j].text) {
                 dp[row + j] = dp[nextRow + j + 1] + 1;
               } else {
                 const a = dp[nextRow + j];
@@ -3440,10 +4017,10 @@
           let i = 0;
           let j = 0;
           while (i < m && j < n) {
-            if (wMid.charCodeAt(i) === rMid.charCodeAt(j)) {
+            if (wMid[i].text === rMid[j].text) {
               wKeep[i] = 1;
               rKeep[j] = 1;
-              matchedLen++;
+              matchedChars += wMid[i].text.length;
               i++;
               j++;
             } else if (dp[(i + 1) * stride + j] >= dp[i * stride + j + 1]) {
@@ -3458,7 +4035,7 @@
             if (k < m && !wKeep[k]) {
               if (runStart === -1) runStart = k;
             } else if (runStart !== -1) {
-              wrongRaw.push({ start: prefix + runStart, end: prefix + k });
+              wrongRaw.push({ start: wMid[runStart].start, end: wMid[k - 1].end });
               runStart = -1;
             }
           }
@@ -3467,27 +4044,34 @@
             if (k < n && !rKeep[k]) {
               if (runStart === -1) runStart = k;
             } else if (runStart !== -1) {
-              rightRaw.push({ start: prefix + runStart, end: prefix + k });
+              rightRaw.push({ start: rMid[runStart].start, end: rMid[k - 1].end });
               runStart = -1;
             }
           }
         } else {
-          wrongRaw.push({ start: prefix, end: w.length - suffix });
-          rightRaw.push({ start: prefix, end: r.length - suffix });
+          wrongRaw.push({ start: wMid[0].start, end: wMid[wMid.length - 1].end });
+          rightRaw.push({ start: rMid[0].start, end: rMid[rMid.length - 1].end });
         }
 
-        if (matchedLen / Math.max(1, minLen) < 0.30) {
+        if (matchedChars / Math.max(1, minLen) < 0.30) {
           return { wrongHighlights: [], rightHighlights: [] };
         }
 
+        const trimEdgePunct = function (rg, fullStr) {
+          let s = rg.start;
+          let e = rg.end;
+          while (s < e && isOnlyPunctOrSpace(fullStr[s])) s++;
+          while (e > s && isOnlyPunctOrSpace(fullStr[e - 1])) e--;
+          return s < e ? { start: s, end: e } : null;
+        };
+
         const filterValid = function (ranges, fullStr) {
-          return normalizeRanges(
-            ranges.filter(function (rg) {
-              const seg = fullStr.slice(rg.start, rg.end);
-              return seg.length > 0 && !isOnlyPunctOrSpace(seg);
-            }),
-            fullStr.length
-          );
+          const trimmed = [];
+          ranges.forEach(function (rg) {
+            const t = trimEdgePunct(rg, fullStr);
+            if (t) trimmed.push(t);
+          });
+          return normalizeRanges(trimmed, fullStr.length);
         };
 
         return {
@@ -3795,9 +4379,10 @@
           home: '政治理论陷阱记忆本',
           add: '录入',
           review: '复习背诵',
+          notes: '知识库',
           settings: '设置'
         };
-        left.innerHTML = '<h1 class="top-bar-title">' + titles[uiState.activeTab] + '</h1>';
+        left.innerHTML = '<h1 class="top-bar-title">' + (titles[uiState.activeTab] || '政治理论陷阱记忆本') + '</h1>';
 
         if (uiState.activeTab === 'review') {
           const moreBtn = document.createElement('button');
@@ -3812,11 +4397,21 @@
             toggleReviewModeMenu(moreBtn);
           });
           right.appendChild(moreBtn);
+        } else if (uiState.activeTab === 'notes') {
+          const addNoteBtn = document.createElement('button');
+          addNoteBtn.type = 'button';
+          addNoteBtn.className = 'top-bar-text-btn';
+          addNoteBtn.id = 'btnNewNote';
+          addNoteBtn.textContent = '+ 新建';
+          addNoteBtn.addEventListener('click', function () {
+            openNoteEditor(null);
+          });
+          right.appendChild(addNoteBtn);
         }
       }
 
       function updateTabBar() {
-        const tabs = ['home', 'add', 'review', 'settings'];
+        const tabs = ['home', 'add', 'review', 'notes', 'settings'];
         const activeIdx = Math.max(0, tabs.indexOf(uiState.activeTab));
         const indicator = document.getElementById('tabPillIndicator');
         if (indicator) {
@@ -3831,7 +4426,7 @@
         updateTopBar();
         updateTabBar();
 
-        ['view-home', 'view-add', 'view-review', 'view-settings'].forEach(function (id) {
+        ['view-home', 'view-add', 'view-review', 'view-notes', 'view-settings'].forEach(function (id) {
           document.getElementById(id).classList.remove('active');
         });
 
@@ -3844,6 +4439,9 @@
         } else if (uiState.activeTab === 'review') {
           document.getElementById('view-review').classList.add('active');
           renderReviewView();
+        } else if (uiState.activeTab === 'notes') {
+          document.getElementById('view-notes').classList.add('active');
+          renderNotesView();
         } else if (uiState.activeTab === 'settings') {
           document.getElementById('view-settings').classList.add('active');
           renderSettingsView();
@@ -4956,6 +5554,24 @@
         return { rec: rec, traps: traps, trap: trap };
       }
 
+      function openNoteHighlightModal(noteId) {
+        const note = (store.notes || []).find(function (n) { return n.id === noteId; });
+        if (!note) return;
+        uiState.highlightModal = {
+          recordId: null,
+          trapId: null,
+          noteId: noteId,
+          pendingSelection: null,
+          draftContext: null
+        };
+        const titleEl = document.getElementById('hlModalTitle');
+        if (titleEl) titleEl.textContent = '标绿知识点重点';
+        const leftBtn = document.getElementById('btnHlLeftAction');
+        if (leftBtn) leftBtn.textContent = '编辑文字';
+        renderHighlightModal();
+        document.getElementById('highlightModal').classList.add('open');
+      }
+
       function openHighlightModal(recordId, trapId, draftContext) {
         const rec = store.records.find(function (r) { return r.id === recordId; });
         if (!rec) return;
@@ -4969,9 +5585,12 @@
         uiState.highlightModal = {
           recordId: recordId,
           trapId: targetTrap.id,
+          noteId: null,
           pendingSelection: null,
           draftContext: draftContext || null
         };
+        const titleEl = document.getElementById('hlModalTitle');
+        if (titleEl) titleEl.textContent = '手动标注陷阱高亮';
         const leftBtn = document.getElementById('btnHlLeftAction');
         if (leftBtn) leftBtn.textContent = draftContext ? '返回修改' : '编辑文字';
         renderHighlightModal();
@@ -4980,8 +5599,9 @@
 
       function closeHighlightModal(isCancelOrBack) {
         const draft = uiState.highlightModal.draftContext;
+        const closedNoteId = uiState.highlightModal.noteId;
         document.getElementById('highlightModal').classList.remove('open');
-        uiState.highlightModal = { recordId: null, trapId: null, pendingSelection: null, draftContext: null };
+        uiState.highlightModal = { recordId: null, trapId: null, noteId: null, pendingSelection: null, draftContext: null };
         if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (e) {} }
 
         if (isCancelOrBack && draft) {
@@ -5026,15 +5646,35 @@
           }
         }
 
+        if (closedNoteId && uiState.viewingNoteId === closedNoteId) {
+          renderNoteDetailModal(closedNoteId);
+        }
         persistAndRefresh(true);
       }
 
       function renderHighlightModal() {
+        const wrongBox = document.getElementById('hlWrongBox');
+        const autoDiffBtn = document.getElementById('btnAutoDiffHighlight');
+        const tabsEl = document.getElementById('hlTrapTabs');
+
+        if (uiState.highlightModal.noteId) {
+          const note = (store.notes || []).find(function (n) { return n.id === uiState.highlightModal.noteId; });
+          if (!note) return;
+          if (wrongBox) wrongBox.style.display = 'none';
+          if (autoDiffBtn) autoDiffBtn.style.display = 'none';
+          if (tabsEl) { tabsEl.style.display = 'none'; tabsEl.innerHTML = ''; }
+          document.getElementById('hlRightArea').innerHTML = renderCharToggleHtml(note.content, note.highlights, 'hl-right');
+          renderHighlightChips('right', note.content, note.highlights);
+          return;
+        }
+
+        if (wrongBox) wrongBox.style.display = '';
+        if (autoDiffBtn) autoDiffBtn.style.display = '';
+
         const ctx = getActiveHighlightTrap();
         if (!ctx || !ctx.trap) return;
 
         const highlightable = ctx.traps.filter(function (t) { return Boolean(t.wrongText && t.wrongText.trim()); });
-        const tabsEl = document.getElementById('hlTrapTabs');
         if (highlightable.length > 1) {
           tabsEl.style.display = 'flex';
           tabsEl.innerHTML = '';
@@ -5055,11 +5695,69 @@
           tabsEl.innerHTML = '';
         }
 
-        document.getElementById('hlWrongArea').innerHTML = renderHighlightedHtml(ctx.trap.wrongText, ctx.trap.wrongHighlights, 'hl-wrong', true);
-        document.getElementById('hlRightArea').innerHTML = renderHighlightedHtml(ctx.trap.rightText, ctx.trap.rightHighlights, 'hl-right', true);
+        document.getElementById('hlWrongArea').innerHTML = renderCharToggleHtml(ctx.trap.wrongText, ctx.trap.wrongHighlights, 'hl-wrong');
+        document.getElementById('hlRightArea').innerHTML = renderCharToggleHtml(ctx.trap.rightText, ctx.trap.rightHighlights, 'hl-right');
         renderHighlightChips('wrong', ctx.trap.wrongText, ctx.trap.wrongHighlights);
         renderHighlightChips('right', ctx.trap.rightText, ctx.trap.rightHighlights);
-        updateHighlightToolbar();
+      }
+
+      function renderCharToggleHtml(text, ranges, hlClass) {
+        const str = String(text || '');
+        const clean = normalizeRanges(ranges, str.length);
+        const mask = new Uint8Array(str.length);
+        clean.forEach(function (r) {
+          for (let i = r.start; i < r.end; i++) mask[i] = 1;
+        });
+        let html = '';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === '\n') {
+            html += '<br>';
+            continue;
+          }
+          const on = mask[i] === 1;
+          const prevOn = i > 0 && str[i - 1] !== '\n' && mask[i - 1] === 1;
+          const nextOn = i + 1 < str.length && str[i + 1] !== '\n' && mask[i + 1] === 1;
+          let cls = 'hl-char';
+          if (on) {
+            cls += ' ' + hlClass;
+            if (!prevOn) cls += ' hl-seg-start';
+            if (!nextOn) cls += ' hl-seg-end';
+          }
+          html += '<span class="' + cls + '" data-char-idx="' + i + '">' + escapeHtml(ch) + '</span>';
+        }
+        return html;
+      }
+
+      function toggleCharHighlight(field, charIdx) {
+        const ctx = getActiveHighlightTrap();
+        if (!ctx || !ctx.trap) return;
+        const text = field === 'wrong' ? ctx.trap.wrongText : ctx.trap.rightText;
+        if (charIdx < 0 || charIdx >= text.length) return;
+        const key = field === 'wrong' ? 'wrongHighlights' : 'rightHighlights';
+        const clean = normalizeRanges(ctx.trap[key], text.length);
+
+        const nextRanges = [];
+        let removed = false;
+        clean.forEach(function (r) {
+          if (charIdx >= r.start && charIdx < r.end) {
+            removed = true;
+            if (r.start < charIdx) nextRanges.push({ start: r.start, end: charIdx });
+            if (charIdx + 1 < r.end) nextRanges.push({ start: charIdx + 1, end: r.end });
+          } else {
+            nextRanges.push(r);
+          }
+        });
+        if (!removed) {
+          nextRanges.push({ start: charIdx, end: charIdx + 1 });
+        }
+
+        ctx.trap[key] = normalizeRanges(nextRanges, text.length);
+        syncRecordPrimaryFields(ctx.rec);
+        ctx.rec.updatedAt = Date.now();
+        saveStateToStorage(store);
+        uiState.highlightModal.pendingSelection = null;
+        renderHighlightModal();
       }
 
       function renderHighlightChips(field, text, ranges) {
@@ -5084,6 +5782,20 @@
       }
 
       function removeHighlightByIndex(field, idx) {
+        if (uiState.highlightModal.noteId) {
+          const note = (store.notes || []).find(function (n) { return n.id === uiState.highlightModal.noteId; });
+          if (!note) return;
+          const clean = normalizeRanges(note.highlights, note.content.length);
+          if (idx >= 0 && idx < clean.length) {
+            clean.splice(idx, 1);
+            note.highlights = clean;
+            note.updatedAt = Date.now();
+            saveStateToStorage(store);
+            renderHighlightModal();
+            showToast('已取消高亮');
+          }
+          return;
+        }
         const ctx = getActiveHighlightTrap();
         if (!ctx || !ctx.trap) return;
         const key = field === 'wrong' ? 'wrongHighlights' : 'rightHighlights';
@@ -5101,71 +5813,379 @@
         }
       }
 
-      function updateHighlightToolbar() {
-        const statusEl = document.getElementById('hlSelectionStatus');
-        const applyBtn = document.getElementById('btnApplyHighlight');
-        const sel = uiState.highlightModal.pendingSelection;
-
-        if (!sel) {
-          statusEl.textContent = '选中文字标红/绿，轻点高亮词可取消';
-          applyBtn.textContent = '高亮选中内容';
-          applyBtn.disabled = true;
+      function saveHighlightMask(field, mask) {
+        if (uiState.highlightModal.noteId) {
+          const note = (store.notes || []).find(function (n) { return n.id === uiState.highlightModal.noteId; });
+          if (!note) return;
+          const text = note.content;
+          const ranges = [];
+          let runStart = -1;
+          for (let i = 0; i <= text.length; i++) {
+            if (i < text.length && mask[i] === 1) {
+              if (runStart === -1) runStart = i;
+            } else if (runStart !== -1) {
+              ranges.push({ start: runStart, end: i });
+              runStart = -1;
+            }
+          }
+          note.highlights = normalizeRanges(ranges, text.length);
+          note.updatedAt = Date.now();
+          saveStateToStorage(store);
+          renderHighlightModal();
           return;
         }
-        const preview = sel.text.length > 16 ? sel.text.slice(0, 16) + '…' : sel.text;
-        statusEl.textContent = '已选：“' + preview + '”';
-        applyBtn.textContent = sel.field === 'wrong' ? '标红（错）' : '标绿（正）';
-        applyBtn.disabled = false;
-      }
-
-      function captureSelectionForHighlight() {
-        if (!uiState.highlightModal.recordId) return;
-        const sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-
-        const range = sel.getRangeAt(0);
-        let field = null;
-        let offsets = getOffsetsWithinElement(document.getElementById('hlWrongArea'), range);
-        if (offsets) field = 'wrong';
-        else {
-          offsets = getOffsetsWithinElement(document.getElementById('hlRightArea'), range);
-          if (offsets) field = 'right';
-        }
-        if (!field || !offsets) return;
-
         const ctx = getActiveHighlightTrap();
         if (!ctx || !ctx.trap) return;
-        const sourceText = field === 'wrong' ? ctx.trap.wrongText : ctx.trap.rightText;
-        const selectedStr = sourceText.slice(offsets.start, offsets.end);
-        if (!selectedStr.trim()) return;
-
-        uiState.highlightModal.pendingSelection = { field: field, start: offsets.start, end: offsets.end, text: selectedStr };
-        updateHighlightToolbar();
-      }
-
-      function applyPendingHighlight(isRemove) {
-        const sel = uiState.highlightModal.pendingSelection;
-        const ctx = getActiveHighlightTrap();
-        if (!sel || !ctx || !ctx.trap) return;
-
-        const key = sel.field === 'wrong' ? 'wrongHighlights' : 'rightHighlights';
-        const textLen = sel.field === 'wrong' ? ctx.trap.wrongText.length : ctx.trap.rightText.length;
-        const current = normalizeRanges(ctx.trap[key], textLen);
-
-        if (isRemove) {
-          ctx.trap[key] = subtractRange(current, sel.start, sel.end);
-          showToast('已取消高亮');
-        } else {
-          current.push({ start: sel.start, end: sel.end });
-          ctx.trap[key] = normalizeRanges(current, textLen);
-          showToast(sel.field === 'wrong' ? '已标红' : '已标绿');
+        const text = field === 'wrong' ? ctx.trap.wrongText : ctx.trap.rightText;
+        const key = field === 'wrong' ? 'wrongHighlights' : 'rightHighlights';
+        const ranges = [];
+        let runStart = -1;
+        for (let i = 0; i <= text.length; i++) {
+          if (i < text.length && mask[i] === 1) {
+            if (runStart === -1) runStart = i;
+          } else if (runStart !== -1) {
+            ranges.push({ start: runStart, end: i });
+            runStart = -1;
+          }
         }
+        ctx.trap[key] = normalizeRanges(ranges, text.length);
         syncRecordPrimaryFields(ctx.rec);
         ctx.rec.updatedAt = Date.now();
         saveStateToStorage(store);
-        uiState.highlightModal.pendingSelection = null;
-        if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (e) {} }
         renderHighlightModal();
+      }
+
+      function bindHighlighterSwipe(areaId) {
+        const area = document.getElementById(areaId);
+        if (!area) return;
+        const field = areaId === 'hlWrongArea' ? 'wrong' : 'right';
+        const hlClass = field === 'wrong' ? 'hl-wrong' : 'hl-right';
+        const boxEl = area.closest('.hl-box');
+        const loupeEl = document.getElementById('hlLoupe');
+        const loupeViewportEl = document.getElementById('hlLoupeViewport');
+        const loupeRingEl = document.getElementById('hlLoupeRingProg');
+
+        const AIM_DELAY = 260;
+        const ARM_DWELL = 420;
+        const RING_CIRC = 339.29;
+        const LOUPE_SCALE = 1.55;
+        const LENS_RADIUS = 56;
+
+        let mode = 'idle';
+        let aimTimer = null;
+        let armTimer = null;
+        let downX = 0;
+        let downY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let dwellAnchorX = 0;
+        let dwellAnchorY = 0;
+
+        let paintValue = 1;
+        let startIdx = -1;
+        let lastIdx = -1;
+        let activeText = '';
+        let baseMask = null;
+        let previewMask = null;
+        let charSpans = [];
+        let loupeCharSpans = [];
+        let charRects = [];
+        let areaRect = null;
+
+        function getActiveSource() {
+          if (uiState.highlightModal.noteId) {
+            if (field !== 'right') return null;
+            const note = (store.notes || []).find(function (n) { return n.id === uiState.highlightModal.noteId; });
+            if (!note) return null;
+            return { text: note.content, ranges: note.highlights };
+          }
+          const ctx = getActiveHighlightTrap();
+          if (!ctx || !ctx.trap) return null;
+          return {
+            text: field === 'wrong' ? ctx.trap.wrongText : ctx.trap.rightText,
+            ranges: field === 'wrong' ? ctx.trap.wrongHighlights : ctx.trap.rightHighlights
+          };
+        }
+
+        function clearTimers() {
+          if (aimTimer) { clearTimeout(aimTimer); aimTimer = null; }
+          if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+        }
+
+        function refreshGeometry() {
+          areaRect = area.getBoundingClientRect();
+          charSpans = Array.prototype.slice.call(area.querySelectorAll('.hl-char[data-char-idx]'));
+          charRects = charSpans.map(function (sp) {
+            const r = sp.getBoundingClientRect();
+            return { idx: parseInt(sp.getAttribute('data-char-idx'), 10), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          });
+        }
+
+        function syncLoupeClone() {
+          if (!loupeViewportEl) return;
+          loupeViewportEl.style.width = area.clientWidth + 'px';
+          loupeViewportEl.innerHTML = area.innerHTML;
+          loupeCharSpans = Array.prototype.slice.call(loupeViewportEl.querySelectorAll('.hl-char[data-char-idx]'));
+        }
+
+        function getCharIndexFromPoint(x, y) {
+          const el = document.elementFromPoint(x, y);
+          if (el) {
+            const span = el.closest ? el.closest('.hl-char[data-char-idx]') : null;
+            if (span && area.contains(span)) {
+              const idx = parseInt(span.getAttribute('data-char-idx'), 10);
+              if (!isNaN(idx)) return idx;
+            }
+          }
+          if (!charRects.length) return -1;
+          let bestIdx = -1;
+          let bestDist = Infinity;
+          for (let i = 0; i < charRects.length; i++) {
+            const cr = charRects[i];
+            const cx = (cr.left + cr.right) / 2;
+            const cy = (cr.top + cr.bottom) / 2;
+            const dx = x - cx;
+            const dy = (y - cy) * 1.45;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestDist) {
+              bestDist = d2;
+              bestIdx = cr.idx;
+            }
+          }
+          return bestDist <= 4200 ? bestIdx : -1;
+        }
+
+        function setRingState(state) {
+          if (!loupeRingEl) return;
+          if (state === 'reset') {
+            loupeRingEl.style.transition = 'none';
+            loupeRingEl.style.strokeDashoffset = String(RING_CIRC);
+          } else if (state === 'charge') {
+            loupeRingEl.style.transition = 'none';
+            loupeRingEl.style.strokeDashoffset = String(RING_CIRC);
+            void loupeRingEl.getBoundingClientRect();
+            loupeRingEl.style.transition = 'stroke-dashoffset ' + ARM_DWELL + 'ms linear';
+            loupeRingEl.style.strokeDashoffset = '0';
+          } else if (state === 'full') {
+            loupeRingEl.style.transition = 'none';
+            loupeRingEl.style.strokeDashoffset = '0';
+          }
+        }
+
+        function positionLoupe(x, y) {
+          if (!loupeEl || !loupeViewportEl || !areaRect) return;
+          const localX = x - areaRect.left;
+          const localY = y - areaRect.top;
+          const tx = LENS_RADIUS - localX * LOUPE_SCALE;
+          const ty = LENS_RADIUS - localY * LOUPE_SCALE;
+          loupeViewportEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0) scale(' + LOUPE_SCALE + ')';
+
+          const clampedX = Math.max(60, Math.min(window.innerWidth - 60, x));
+          const clampedY = Math.max(12, y - 128);
+          loupeEl.style.left = clampedX + 'px';
+          loupeEl.style.top = clampedY + 'px';
+          loupeEl.classList.add('show');
+        }
+
+        function hideLoupe() {
+          if (loupeEl) {
+            loupeEl.classList.remove('show', 'armed-pop', 'loupe-wrong', 'loupe-right', 'loupe-erase');
+          }
+          setRingState('reset');
+          if (boxEl) boxEl.classList.remove('is-painting-wrong', 'is-painting-right', 'is-painting-erase');
+        }
+
+        function applyMaskToSpans(spans, mask) {
+          for (let i = 0; i < spans.length; i++) {
+            const sp = spans[i];
+            const idx = parseInt(sp.getAttribute('data-char-idx'), 10);
+            const on = mask[idx] === 1;
+            const prevOn = idx > 0 && mask[idx - 1] === 1;
+            const nextOn = idx + 1 < mask.length && mask[idx + 1] === 1;
+            sp.classList.toggle(hlClass, on);
+            sp.classList.toggle('hl-seg-start', on && !prevOn);
+            sp.classList.toggle('hl-seg-end', on && !nextOn);
+          }
+        }
+
+        function applyPreviewToDom(mask) {
+          applyMaskToSpans(charSpans, mask);
+          if (loupeCharSpans.length) applyMaskToSpans(loupeCharSpans, mask);
+        }
+
+        function scheduleArmDwell() {
+          if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+          dwellAnchorX = lastX;
+          dwellAnchorY = lastY;
+          setRingState('charge');
+          armTimer = setTimeout(function () {
+            armTimer = null;
+            if (mode !== 'aiming') return;
+            const curIdx = getCharIndexFromPoint(lastX, lastY);
+            if (curIdx >= 0) lastIdx = curIdx;
+            if (lastIdx < 0 || lastIdx >= activeText.length) return;
+
+            mode = 'armed';
+            startIdx = lastIdx;
+            paintValue = baseMask[startIdx] === 1 ? 0 : 1;
+            previewMask = new Uint8Array(baseMask);
+            previewMask[startIdx] = paintValue;
+            applyPreviewToDom(previewMask);
+
+            const stateCls = paintValue === 0 ? 'loupe-erase' : (field === 'wrong' ? 'loupe-wrong' : 'loupe-right');
+            if (loupeEl) {
+              loupeEl.classList.remove('loupe-wrong', 'loupe-right', 'loupe-erase', 'armed-pop');
+              loupeEl.classList.add(stateCls);
+              void loupeEl.offsetWidth;
+              loupeEl.classList.add('armed-pop');
+            }
+            setRingState('full');
+            if (boxEl) {
+              boxEl.classList.remove('is-painting-wrong', 'is-painting-right', 'is-painting-erase');
+              boxEl.classList.add(paintValue === 0 ? 'is-painting-erase' : (field === 'wrong' ? 'is-painting-wrong' : 'is-painting-right'));
+            }
+            if (navigator.vibrate) {
+              try { navigator.vibrate(10); } catch (err) {}
+            }
+            positionLoupe(lastX, lastY);
+          }, ARM_DWELL);
+        }
+
+        function beginPress(x, y) {
+          clearTimers();
+          const source = getActiveSource();
+          if (!source || !source.text) return false;
+          activeText = source.text;
+          refreshGeometry();
+
+          const idx = getCharIndexFromPoint(x, y);
+          if (idx < 0 || idx >= activeText.length) {
+            charSpans = [];
+            charRects = [];
+            return false;
+          }
+
+          const clean = normalizeRanges(source.ranges, activeText.length);
+          baseMask = new Uint8Array(activeText.length);
+          clean.forEach(function (r) {
+            for (let i = r.start; i < r.end; i++) baseMask[i] = 1;
+          });
+
+          mode = 'pending';
+          downX = x;
+          downY = y;
+          lastX = x;
+          lastY = y;
+          startIdx = -1;
+          lastIdx = idx;
+          previewMask = null;
+
+          aimTimer = setTimeout(function () {
+            aimTimer = null;
+            if (mode !== 'pending') return;
+            refreshGeometry();
+            syncLoupeClone();
+            const curIdx = getCharIndexFromPoint(lastX, lastY);
+            if (curIdx >= 0) lastIdx = curIdx;
+            mode = 'aiming';
+            if (loupeEl) {
+              loupeEl.classList.remove('loupe-wrong', 'loupe-right', 'loupe-erase', 'armed-pop');
+            }
+            positionLoupe(lastX, lastY);
+            scheduleArmDwell();
+          }, AIM_DELAY);
+
+          return true;
+        }
+
+        function handleMove(x, y, e) {
+          if (mode === 'idle') return;
+          lastX = x;
+          lastY = y;
+
+          if (mode === 'pending') {
+            if (Math.hypot(x - downX, y - downY) > 10) {
+              cancelAll();
+            }
+            return;
+          }
+
+          if (e && e.cancelable) e.preventDefault();
+          positionLoupe(x, y);
+          const idx = getCharIndexFromPoint(x, y);
+
+          if (mode === 'aiming') {
+            if (idx >= 0) lastIdx = idx;
+            if (Math.hypot(x - dwellAnchorX, y - dwellAnchorY) > 14) {
+              scheduleArmDwell();
+            }
+            return;
+          }
+
+          if (mode === 'armed') {
+            if (idx >= 0 && idx !== lastIdx) {
+              lastIdx = idx;
+              previewMask = new Uint8Array(baseMask);
+              const lo = Math.min(startIdx, idx);
+              const hi = Math.max(startIdx, idx);
+              for (let i = lo; i <= hi; i++) {
+                previewMask[i] = paintValue;
+              }
+              applyPreviewToDom(previewMask);
+            }
+          }
+        }
+
+        function cancelAll() {
+          clearTimers();
+          mode = 'idle';
+          hideLoupe();
+          baseMask = null;
+          previewMask = null;
+          charSpans = [];
+          loupeCharSpans = [];
+          charRects = [];
+          areaRect = null;
+          startIdx = -1;
+          lastIdx = -1;
+        }
+
+        function endPress() {
+          if (mode === 'idle') return;
+          const wasArmed = mode === 'armed';
+          const finalMask = previewMask;
+          cancelAll();
+          if (wasArmed && finalMask) {
+            saveHighlightMask(field, finalMask);
+          }
+        }
+
+        area.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          beginPress(t.clientX, t.clientY);
+        }, { passive: true });
+
+        area.addEventListener('touchmove', function (e) {
+          if (mode === 'idle' || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          handleMove(t.clientX, t.clientY, e);
+        }, { passive: false });
+
+        area.addEventListener('touchend', endPress, { passive: true });
+        area.addEventListener('touchcancel', cancelAll, { passive: true });
+
+        area.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          if (beginPress(e.clientX, e.clientY)) {
+            e.preventDefault();
+          }
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (mode === 'idle') return;
+          handleMove(e.clientX, e.clientY, e);
+        });
+        window.addEventListener('mouseup', endPress);
       }
 
       /* ========================
@@ -5719,6 +6739,7 @@
           version: 2,
           exportedAt: new Date().toISOString(),
           records: store.records,
+          notes: store.notes || [],
           reviewLogs: store.reviewLogs
         }, null, 2);
       }
@@ -5778,23 +6799,26 @@
           openDialog('数据已损坏', '所有记录均缺少必要字段，已取消导入。', [{ label: '知道了', className: 'btn-primary' }]);
           return;
         }
+        const importedNotes = Array.isArray(parsed.notes) ? parsed.notes.map(sanitizeNote).filter(Boolean) : [];
         const importedLogs = parsed.reviewLogs && typeof parsed.reviewLogs === 'object' ? parsed.reviewLogs : {};
         const note = skipped > 0 ? ('（跳过 ' + skipped + ' 条损坏项）') : '';
+        const notesSuffix = importedNotes.length ? ('、' + importedNotes.length + ' 条知识库笔记') : '';
         openDialog(
           '选择恢复方式',
-          '检测到 ' + validRecords.length + ' 条有效词条' + note + '：',
+          '检测到 ' + validRecords.length + ' 条有效词条' + notesSuffix + note + '：',
           [
-            { label: '合并导入（保留现有）', className: 'btn-primary', onClick: function () { applyRestore(validRecords, importedLogs, 'merge'); } },
-            { label: '覆盖恢复（替换全部）', className: 'btn-dark', onClick: function () { applyRestore(validRecords, importedLogs, 'overwrite'); } },
+            { label: '合并导入（保留现有）', className: 'btn-primary', onClick: function () { applyRestore(validRecords, importedNotes, importedLogs, 'merge'); } },
+            { label: '覆盖恢复（替换全部）', className: 'btn-dark', onClick: function () { applyRestore(validRecords, importedNotes, importedLogs, 'overwrite'); } },
             { label: '取消', className: 'btn-neutral' }
           ],
           false
         );
       }
 
-      function applyRestore(validRecords, importedLogs, mode) {
+      function applyRestore(validRecords, importedNotes, importedLogs, mode) {
         if (mode === 'overwrite') {
           store.records = validRecords;
+          store.notes = importedNotes || [];
           store.reviewLogs = Object.assign({}, importedLogs);
           persistAndRefresh(false);
           showToast('已覆盖恢复 ' + validRecords.length + ' 条');
@@ -5813,12 +6837,268 @@
           existingKeys.add(key);
           added++;
         });
+        if (!Array.isArray(store.notes)) store.notes = [];
+        const existingNoteIds = new Set(store.notes.map(function (n) { return n.id; }));
+        (importedNotes || []).forEach(function (n) {
+          if (existingNoteIds.has(n.id)) return;
+          store.notes.push(n);
+          existingNoteIds.add(n.id);
+        });
         Object.keys(importedLogs).forEach(function (d) {
           const v = Number(importedLogs[d] || 0);
           if (isFinite(v) && v > 0) store.reviewLogs[d] = Math.max(Number(store.reviewLogs[d] || 0), v);
         });
         persistAndRefresh(false);
         showToast('合并完成：新增 ' + added + ' 条');
+      }
+
+
+      /* ========================
+         Knowledge Base (知识库)
+      ======================== */
+      function getNoteTagsList() {
+        const set = new Set();
+        (store.notes || []).forEach(function (n) {
+          if (n.tag && n.tag.trim()) set.add(n.tag.trim());
+        });
+        return Array.from(set);
+      }
+
+      function renderNotesView() {
+        if (!Array.isArray(store.notes)) store.notes = [];
+        const tagBar = document.getElementById('notesTagFilter');
+        const listEl = document.getElementById('notesList');
+        const searchInput = document.getElementById('notesSearchInput');
+        const clearBtn = document.getElementById('btnNotesSearchClear');
+        if (!tagBar || !listEl) return;
+
+        if (searchInput && searchInput.value !== uiState.notesSearch) {
+          searchInput.value = uiState.notesSearch;
+        }
+        if (clearBtn) clearBtn.classList.toggle('show', Boolean(uiState.notesSearch));
+
+        const tags = getNoteTagsList();
+        const hasPinned = store.notes.some(function (n) { return n.pinned; });
+        if (uiState.notesTag !== 'all' && uiState.notesTag !== 'pinned' && tags.indexOf(uiState.notesTag) === -1) {
+          uiState.notesTag = 'all';
+        }
+
+        tagBar.innerHTML = '';
+        const filterItems = [{ key: 'all', label: '全部 (' + store.notes.length + ')' }];
+        if (hasPinned) filterItems.push({ key: 'pinned', label: '置顶' });
+        tags.forEach(function (t) { filterItems.push({ key: t, label: t }); });
+
+        filterItems.forEach(function (item) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'notes-tag-pill' + (uiState.notesTag === item.key ? ' active' : '');
+          btn.textContent = item.label;
+          btn.addEventListener('click', function () {
+            uiState.notesTag = item.key;
+            renderNotesView();
+          });
+          tagBar.appendChild(btn);
+        });
+
+        const kw = uiState.notesSearch.trim().toLowerCase();
+        const filtered = store.notes.filter(function (n) {
+          if (uiState.notesTag === 'pinned' && !n.pinned) return false;
+          if (uiState.notesTag !== 'all' && uiState.notesTag !== 'pinned' && n.tag !== uiState.notesTag) return false;
+          if (!kw) return true;
+          return (n.tag || '').toLowerCase().indexOf(kw) !== -1 ||
+                 (n.content || '').toLowerCase().indexOf(kw) !== -1;
+        }).sort(function (a, b) {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+
+        listEl.innerHTML = '';
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = store.notes.length
+            ? '<p>没有找到匹配的知识点</p>'
+            : '<p>还没有单独保存的知识点</p><button type="button" class="btn btn-primary" id="btnEmptyNewNote" style="margin-top:10px;">新建第一条知识点</button>';
+          listEl.appendChild(empty);
+          const emptyBtn = empty.querySelector('#btnEmptyNewNote');
+          if (emptyBtn) emptyBtn.addEventListener('click', function () { openNoteEditor(null); });
+          return;
+        }
+
+        filtered.forEach(function (note) {
+          const card = document.createElement('article');
+          card.className = 'note-card';
+
+          const body = document.createElement('div');
+          body.className = 'note-card-body';
+          body.textContent = note.content;
+          body.addEventListener('click', function () { openNoteDetailModal(note.id); });
+          card.appendChild(body);
+
+          const footer = document.createElement('div');
+          footer.className = 'note-card-footer';
+
+          const metaLeft = document.createElement('div');
+          metaLeft.style.cssText = 'display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;';
+          metaLeft.innerHTML =
+            (note.pinned ? '<span class="note-pin-dot" title="已置顶">●</span>' : '') +
+            (note.tag ? '<span class="note-tag-badge">' + escapeHtml(note.tag) + '</span>' : '') +
+            '<span class="note-card-date">' + escapeHtml(formatDateShort(note.date)) + '</span>';
+          footer.appendChild(metaLeft);
+
+          const actions = document.createElement('div');
+          actions.className = 'note-card-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'icon-action-btn';
+          editBtn.setAttribute('aria-label', '编辑');
+          editBtn.title = '编辑';
+          editBtn.innerHTML = ICONS.edit;
+          editBtn.addEventListener('click', function (e) { e.stopPropagation(); openNoteEditor(note.id); });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-action-btn';
+          delBtn.setAttribute('aria-label', '删除');
+          delBtn.title = '删除';
+          delBtn.innerHTML = ICONS.trash;
+          delBtn.addEventListener('click', function (e) { e.stopPropagation(); confirmDeleteNote(note.id); });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          footer.appendChild(actions);
+          card.appendChild(footer);
+          listEl.appendChild(card);
+        });
+      }
+
+      function openNoteEditor(noteId) {
+        uiState.editingNoteId = noteId || null;
+        const note = noteId ? (store.notes || []).find(function (n) { return n.id === noteId; }) : null;
+        document.getElementById('noteEditorTitle').textContent = note ? '编辑知识点' : '新建知识点';
+        document.getElementById('noteTagInput').value = note ? (note.tag || '') : '';
+        const contentInput = document.getElementById('noteContentInput');
+        contentInput.value = note ? note.content : '';
+
+        const quickWrap = document.getElementById('noteQuickTags');
+        if (quickWrap) {
+          quickWrap.innerHTML = '';
+          const defaults = ['时政', '党建', '经济', '法治', '科技'];
+          const allTags = Array.from(new Set(getNoteTagsList().concat(defaults))).slice(0, 8);
+          allTags.forEach(function (t) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'note-quick-tag-chip';
+            chip.textContent = t;
+            chip.addEventListener('click', function () {
+              document.getElementById('noteTagInput').value = t;
+            });
+            quickWrap.appendChild(chip);
+          });
+        }
+
+        document.getElementById('noteEditorModal').classList.add('open');
+        setTimeout(function () { if (contentInput) contentInput.focus(); }, 180);
+      }
+
+      function closeNoteEditor() {
+        document.getElementById('noteEditorModal').classList.remove('open');
+        uiState.editingNoteId = null;
+      }
+
+      function saveNoteFromEditor() {
+        const tagVal = document.getElementById('noteTagInput').value.trim();
+        const contentVal = document.getElementById('noteContentInput').value.trim();
+        if (!contentVal) {
+          showToast('请输入知识点内容');
+          return;
+        }
+        if (!Array.isArray(store.notes)) store.notes = [];
+        const now = Date.now();
+
+        if (uiState.editingNoteId) {
+          const note = store.notes.find(function (n) { return n.id === uiState.editingNoteId; });
+          if (note) {
+            const contentChanged = note.content !== contentVal;
+            note.tag = tagVal;
+            note.content = contentVal;
+            if (contentChanged) note.highlights = normalizeRanges(note.highlights, contentVal.length);
+            note.updatedAt = now;
+          }
+          showToast('知识点已更新');
+        } else {
+          store.notes.unshift({
+            id: 'note_' + now + '_' + Math.random().toString(36).slice(2, 7),
+            tag: tagVal,
+            content: contentVal,
+            highlights: [],
+            date: getTodayStr(),
+            pinned: false,
+            createdAt: now,
+            updatedAt: now
+          });
+          if (uiState.notesTag !== 'all' && uiState.notesTag !== tagVal) uiState.notesTag = 'all';
+          if (uiState.notesSearch) uiState.notesSearch = '';
+          showToast('已保存到知识库');
+        }
+
+        const editedId = uiState.editingNoteId;
+        closeNoteEditor();
+        saveStateToStorage(store);
+        if (editedId && uiState.viewingNoteId === editedId) {
+          renderNoteDetailModal(editedId);
+        }
+        if (uiState.activeTab === 'notes') renderNotesView();
+      }
+
+      function renderNoteDetailModal(noteId) {
+        const note = (store.notes || []).find(function (n) { return n.id === noteId; });
+        if (!note) return;
+        document.getElementById('noteDetailTitle').textContent = '知识点';
+        document.getElementById('noteDetailMeta').innerHTML =
+          (note.tag ? '<span class="note-tag-badge">' + escapeHtml(note.tag) + '</span>' : '') +
+          '<span class="note-card-date">收录于 ' + escapeHtml(formatDateShort(note.date)) + '</span>' +
+          (note.pinned ? '<span class="note-tag-badge" style="color:var(--accent);">已置顶</span>' : '');
+        document.getElementById('noteDetailContent').textContent = note.content;
+        const pinBtn = document.getElementById('btnNoteDetailPin');
+        if (pinBtn) pinBtn.textContent = note.pinned ? '取消置顶' : '置顶';
+      }
+
+      function openNoteDetailModal(noteId) {
+        uiState.viewingNoteId = noteId;
+        renderNoteDetailModal(noteId);
+        document.getElementById('noteDetailModal').classList.add('open');
+      }
+
+      function closeNoteDetailModal() {
+        document.getElementById('noteDetailModal').classList.remove('open');
+        uiState.viewingNoteId = null;
+      }
+
+      function confirmDeleteNote(noteId) {
+        const note = (store.notes || []).find(function (n) { return n.id === noteId; });
+        if (!note) return;
+        const preview = note.content.length > 22 ? (note.content.slice(0, 22) + '…') : note.content;
+        openDialog(
+          '删除知识点',
+          '确定要删除「' + preview + '」吗？此操作无法撤销。',
+          [
+            {
+              label: '确认删除',
+              className: 'btn-dark',
+              onClick: function () {
+                store.notes = (store.notes || []).filter(function (n) { return n.id !== noteId; });
+                if (uiState.viewingNoteId === noteId) closeNoteDetailModal();
+                saveStateToStorage(store);
+                renderNotesView();
+                showToast('已删除知识点');
+              }
+            },
+            { label: '取消', className: 'btn-neutral' }
+          ],
+          false
+        );
       }
 
       /* ========================
@@ -5937,7 +7217,7 @@
           homeView.addEventListener('touchstart', function (e) {
             if (uiState.activeTab !== 'home') return;
             if (!e.touches || e.touches.length !== 1) return;
-            if (e.target.closest('.calendar-card, .stats-strip, input, textarea, select')) return;
+            if (e.target.closest('.calendar-panel, #calendarPanel, .stats-bar, .section-header, input, textarea, select')) return;
             const t = e.touches[0];
             if (t.clientX < 18) return; // 避开 iOS 系统边缘返回手势
             startX = t.clientX;
@@ -5950,6 +7230,7 @@
           }, { passive: true });
 
           let homeSwipeBusy = false;
+          let homeMinHeightTimer = null;
 
           homeView.addEventListener('touchmove', function (e) {
             if (!tracking || homeSwipeBusy || !e.touches || e.touches.length !== 1) return;
@@ -5997,6 +7278,20 @@
               setTimeout(function () { homeSwipeSuppressClick = false; }, 320);
               closeMoreMenu();
               const delta = lastDx > 0 ? -1 : 1; // 右滑上一天，左滑下一天
+              const mainEl = document.querySelector('.main-content');
+              const secHead = homeView.querySelector('.section-header');
+              const prevScrollTop = mainEl ? mainEl.scrollTop : 0;
+              const headerTop = secHead ? secHead.offsetTop : 0;
+              const wasScrolledPastHeader = prevScrollTop > headerTop + 6;
+
+              if (homeMinHeightTimer) {
+                clearTimeout(homeMinHeightTimer);
+                homeMinHeightTimer = null;
+              }
+              // 切页前先锁住当前高度，防止清空列表时浏览器强行硬扯回顶部
+              const lockedH = Math.max(listEl.offsetHeight, mainEl ? (mainEl.clientHeight - 40) : 260);
+              listEl.style.minHeight = lockedH + 'px';
+
               listEl.style.transition = 'transform 0.14s ease-out, opacity 0.12s ease-out';
               void listEl.offsetWidth;
               listEl.style.transform = delta > 0 ? 'translateX(-48%)' : 'translateX(48%)';
@@ -6006,10 +7301,30 @@
                 listEl.style.transform = '';
                 listEl.style.opacity = '';
                 shiftSelectedDate(delta);
+
+                if (mainEl && wasScrolledPastHeader) {
+                  // 测量新一天实际内容高度：够长则平滑停在日期标题栏，较短则平滑回到顶部避免二次跳动
+                  const prevMin = listEl.style.minHeight;
+                  listEl.style.minHeight = '';
+                  const naturalH = listEl.offsetHeight;
+                  const canStayAtHeader = (headerTop + 44 + naturalH) >= (mainEl.clientHeight + headerTop - 80);
+                  listEl.style.minHeight = prevMin;
+                  const targetTop = canStayAtHeader ? Math.max(0, headerTop - 2) : 0;
+                  if (mainEl.scrollTo) {
+                    mainEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+                  } else {
+                    mainEl.scrollTop = targetTop;
+                  }
+                }
+
                 requestAnimationFrame(function () {
                   listEl.style.transition = '';
                   homeSwipeBusy = false;
                 });
+                homeMinHeightTimer = setTimeout(function () {
+                  listEl.style.minHeight = '';
+                  homeMinHeightTimer = null;
+                }, 360);
               }, 145);
               return;
             }
@@ -6152,24 +7467,8 @@
         document.getElementById('btnSaveSupplement').addEventListener('click', function () { saveSupplementTrap(false); });
         document.getElementById('supplementModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeSupplementModal(true); });
 
-        document.addEventListener('selectionchange', captureSelectionForHighlight);
-
-        function bindHighlightBtn(btnId, isRemove) {
-          const btn = document.getElementById(btnId);
-          btn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
-          btn.addEventListener('click', function () { applyPendingHighlight(isRemove); });
-        }
-        bindHighlightBtn('btnApplyHighlight', false);
-
-        ['hlWrongArea', 'hlRightArea'].forEach(function (areaId) {
-          document.getElementById(areaId).addEventListener('click', function (e) {
-            const mark = e.target.closest('mark[data-hl-index]');
-            if (!mark) return;
-            const sel = window.getSelection ? window.getSelection() : null;
-            if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
-            removeHighlightByIndex(areaId === 'hlWrongArea' ? 'wrong' : 'right', parseInt(mark.getAttribute('data-hl-index'), 10));
-          });
-        });
+        bindHighlighterSwipe('hlWrongArea');
+        bindHighlighterSwipe('hlRightArea');
 
         document.getElementById('btnClearWrongHl').addEventListener('click', function () {
           const ctx = getActiveHighlightTrap();
@@ -6183,6 +7482,16 @@
         });
 
         document.getElementById('btnClearRightHl').addEventListener('click', function () {
+          if (uiState.highlightModal.noteId) {
+            const note = (store.notes || []).find(function (n) { return n.id === uiState.highlightModal.noteId; });
+            if (!note || !note.highlights.length) return;
+            note.highlights = [];
+            note.updatedAt = Date.now();
+            saveStateToStorage(store);
+            renderHighlightModal();
+            showToast('已清除绿标');
+            return;
+          }
           const ctx = getActiveHighlightTrap();
           if (!ctx || !ctx.trap || !ctx.trap.rightHighlights.length) return;
           ctx.trap.rightHighlights = [];
@@ -6194,6 +7503,12 @@
         });
 
         document.getElementById('btnHlLeftAction').addEventListener('click', function () {
+          if (uiState.highlightModal.noteId) {
+            const noteId = uiState.highlightModal.noteId;
+            closeHighlightModal(false);
+            openNoteEditor(noteId);
+            return;
+          }
           if (uiState.highlightModal.draftContext) {
             closeHighlightModal(true);
           } else {
@@ -6214,6 +7529,50 @@
         document.getElementById('btnPriorityWeak').addEventListener('click', function () { uiState.review.priorityWeak = !uiState.review.priorityWeak; rebuildReviewQueue(true); renderReviewView(); });
 
         document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
+
+        // Knowledge Base (知识库) Listeners
+        const notesSearchInput = document.getElementById('notesSearchInput');
+        if (notesSearchInput) {
+          notesSearchInput.addEventListener('input', function () {
+            uiState.notesSearch = notesSearchInput.value;
+            renderNotesView();
+          });
+        }
+        const btnNotesSearchClear = document.getElementById('btnNotesSearchClear');
+        if (btnNotesSearchClear) {
+          btnNotesSearchClear.addEventListener('click', function () {
+            uiState.notesSearch = '';
+            if (notesSearchInput) notesSearchInput.value = '';
+            renderNotesView();
+          });
+        }
+        document.getElementById('btnCancelNoteEditor').addEventListener('click', closeNoteEditor);
+        document.getElementById('btnSaveNoteEditor').addEventListener('click', saveNoteFromEditor);
+        document.getElementById('noteEditorModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeNoteEditor(); });
+        document.getElementById('btnPasteNoteContent').addEventListener('click', function () {
+          readClipboardInto(document.getElementById('noteContentInput'), { mode: 'append' });
+        });
+        document.getElementById('btnCloseNoteDetail').addEventListener('click', closeNoteDetailModal);
+        document.getElementById('noteDetailModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeNoteDetailModal(); });
+        document.getElementById('btnNoteDetailEdit').addEventListener('click', function () {
+          const nid = uiState.viewingNoteId;
+          if (nid) openNoteEditor(nid);
+        });
+        document.getElementById('btnNoteDetailPin').addEventListener('click', function () {
+          const nid = uiState.viewingNoteId;
+          const note = (store.notes || []).find(function (n) { return n.id === nid; });
+          if (!note) return;
+          note.pinned = !note.pinned;
+          note.updatedAt = Date.now();
+          saveStateToStorage(store);
+          renderNoteDetailModal(nid);
+          if (uiState.activeTab === 'notes') renderNotesView();
+          showToast(note.pinned ? '已置顶' : '已取消置顶');
+        });
+        document.getElementById('btnNoteDetailDelete').addEventListener('click', function () {
+          const nid = uiState.viewingNoteId;
+          if (nid) confirmDeleteNote(nid);
+        });
         document.getElementById('btnCopyJson').addEventListener('click', copyJsonToClipboard);
 
         document.getElementById('btnImportJsonFile').addEventListener('click', function () {
