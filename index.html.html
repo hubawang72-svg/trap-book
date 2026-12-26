@@ -1553,10 +1553,21 @@
       min-height: 0;
     }
 
+    .review-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 18px 2px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
     .review-progress-track {
-      height: 2px;
-      background: rgba(60, 60, 67, 0.08);
-      width: 100%;
+      flex: 1;
+      height: 5px;
+      border-radius: 4px;
+      background: var(--separator);
       overflow: hidden;
     }
 
@@ -1578,6 +1589,7 @@
     }
 
     .review-card {
+      flex-shrink: 0;
       background: var(--surface);
       border-radius: 14px;
       border: 0.5px solid var(--separator);
@@ -1683,12 +1695,13 @@
       gap: 14px;
     }
 
-    .review-swipe-hint {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-tertiary);
-      margin-top: 10px;
-      user-select: none;
+    .review-card-top b {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .review-card-top, .review-card .inline-tag-wrong, .review-card .mastery-new {
+      color: var(--text-secondary);
     }
 
     .review-text {
@@ -1739,8 +1752,8 @@
 
     .mastery-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .mastery-btn {
@@ -1779,7 +1792,127 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .review-nav-bar button {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      min-width: 70px;
+      min-height: 40px;
+    }
+
+    .review-nav-bar button:disabled {
+      cursor: default;
+      color: var(--text-tertiary);
+    }
+
+    #btnPrevReview::before, #btnNextReview::after {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(135deg);
+      margin: 0 4px 1px 0;
+    }
+
+    #btnNextReview::after {
+      transform: rotate(-45deg);
+      margin: 0 0 1px 4px;
+    }
+
+    .review-summary {
+      text-align: center;
+      padding: 24px 16px 18px;
+    }
+
+    .review-summary h2 {
+      margin: 16px 0 4px;
+      font-size: 20px;
+    }
+
+    .review-summary p, .review-summary dt, .review-ring small {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .review-ring {
+      align-self: center;
+      display: grid;
+      place-items: center;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) var(--portion), var(--accent-soft) 0);
+    }
+
+    .review-ring span {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 92px;
+      height: 92px;
+      background: var(--surface);
+      border-radius: 50%;
+      font-size: 25px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .review-summary dl {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 20px 0 12px;
+      padding: 14px 0;
+      border-block: 1px solid var(--separator);
+    }
+
+    .review-summary dd {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 3px 0 0;
+    }
+
+    .review-summary .btn { margin-top: 10px; }
+
+    .review-summary-links {
+      display: flex;
+      justify-content: space-evenly;
+      margin-top: 8px;
+    }
+
+    .review-summary-links button {
+      background: none;
+      border: 0;
+      color: var(--accent);
+      font: inherit;
+      font-size: 14px;
+      min-height: 40px;
+      cursor: pointer;
+    }
+
+    @media (max-height: 520px) {
+      .review-top-strip { padding: 3px 12px; }
+      .review-progress { padding: 5px 14px 0; }
+      .review-card-scroll { padding-block: 6px; }
+      .review-card { min-height: 0; padding: 10px 14px; }
+      .review-dock { padding-block: 0 4px; }
+      .review-nav-bar { margin: 0; }
+      .review-nav-bar button { min-height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #view-review, #view-review * { animation: none; transition: none; }
     }
 
     /* ========================
@@ -2344,6 +2477,7 @@
 
     /* Animated Floating Popover More Menu (Toggle-to-close) */
     .more-menu-popover {
+      visibility: hidden;
       position: fixed;
       z-index: 150;
       min-width: 126px;
@@ -2360,6 +2494,7 @@
     }
 
     .more-menu-popover.open {
+      visibility: visible;
       opacity: 1;
       transform: scale(1);
       pointer-events: auto;
@@ -3225,6 +3360,7 @@
   </div>
 
   <!-- Floating Popover More Menu -->
+  <div class="more-menu-popover" id="reviewModePopover" role="group" aria-label="复习模式"></div>
   <div class="more-menu-popover" id="moreMenuPopover" role="menu">
     <button type="button" class="more-menu-item" id="btnMoreMenuDelete" role="menuitem">
       <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -3305,6 +3441,7 @@
 
       const STORAGE_KEY = 'political_trap_notebook_v1';
       const UI_PREF_KEY = 'political_trap_notebook_ui_v1';
+      const REVIEW_KEY = 'political_trap_notebook_review_v1';
 
       /* ========================
          Date & Utility Helpers
@@ -3876,6 +4013,9 @@
           selectedDate: '',
           priorityWeak: true,
           queue: [],
+          ratings: new Map(),
+          overview: new Map(),
+          practice: '',
           index: 0,
           revealed: false,
           animateEnter: false
@@ -3914,6 +4054,8 @@
         const mainEl = document.querySelector('.main-content');
         const savedY = (preserveScroll && mainEl) ? mainEl.scrollTop : null;
         saveStateToStorage(store);
+        // 删除动画期间可能已经切回了复习页。
+        if (uiState.activeTab === 'review') resumeReview();
         renderCurrentView();
         if (savedY !== null && mainEl) {
           requestAnimationFrame(function () { mainEl.scrollTop = savedY; });
@@ -4295,14 +4437,18 @@
       }
 
       function closeMoreMenu() {
-        const menu = document.getElementById('moreMenuPopover');
-        if (menu) menu.classList.remove('open');
+        document.querySelectorAll('.more-menu-popover.open').forEach(function (menu) {
+          menu.classList.remove('open');
+        });
+        if (moreMenuState.anchorEl && moreMenuState.anchorEl.id === 'btnReviewModeMenu') {
+          moreMenuState.anchorEl.setAttribute('aria-expanded', 'false');
+        }
         if (moreMenuState.anchorEl) moreMenuState.anchorEl.classList.remove('is-open');
         moreMenuState = { recordId: null, anchorEl: null };
       }
 
       function toggleReviewModeMenu(anchorEl) {
-        const menu = document.getElementById('moreMenuPopover');
+        const menu = document.getElementById('reviewModePopover');
         if (moreMenuState.anchorEl === anchorEl && menu.classList.contains('open')) {
           closeMoreMenu();
           return;
@@ -4312,7 +4458,8 @@
         const modes = [
           { key: 'sequential', label: '逐条背诵' },
           { key: 'random', label: '随机复习' },
-          { key: 'byDate', label: '按日期复习' }
+          { key: 'byDate', label: '按日期复习' },
+          { key: 'restart', label: '重新开始本轮' }
         ];
         menu.innerHTML = modes.map(function (m) {
           const active = uiState.review.mode === m.key;
@@ -4326,22 +4473,26 @@
           btn.addEventListener('click', function () {
             const nextMode = btn.getAttribute('data-review-mode');
             closeMoreMenu();
-            if (nextMode) {
-              uiState.review.mode = nextMode;
-              rebuildReviewQueue(true);
+            if (nextMode === 'restart' && uiState.review.practice) {
+              startReviewRound(uiState.review.queue, uiState.review.practice);
+              renderReviewView();
+            } else if (nextMode === 'restart' || nextMode !== uiState.review.mode || uiState.review.practice) {
+              if (nextMode !== 'restart') uiState.review.mode = nextMode;
+              rebuildReviewQueue();
               renderReviewView();
             }
           });
         });
 
         const rect = anchorEl.getBoundingClientRect();
-        const menuW = 148;
+        const menuW = menu.offsetWidth;
         const left = Math.min(window.innerWidth - menuW - 10, Math.max(10, rect.right - menuW));
         menu.style.left = left + 'px';
         menu.style.top = (rect.bottom + 6) + 'px';
         menu.classList.add('open');
+        anchorEl.setAttribute('aria-expanded', 'true');
         anchorEl.classList.add('is-open');
-        moreMenuState = { recordId: '__review_mode__', anchorEl: anchorEl };
+        moreMenuState = { recordId: null, anchorEl: anchorEl };
       }
 
       /* ========================
@@ -4351,7 +4502,7 @@
         closeMoreMenu();
         uiState.activeTab = tabName;
         uiState.focusedRecordId = null;
-        if (tabName === 'review') rebuildReviewQueue(true);
+        if (tabName === 'review') resumeReview();
         renderCurrentView();
       }
 
@@ -4389,6 +4540,8 @@
           moreBtn.type = 'button';
           moreBtn.className = 'top-bar-more-btn';
           moreBtn.id = 'btnReviewModeMenu';
+          moreBtn.setAttribute('aria-controls', 'reviewModePopover');
+          moreBtn.setAttribute('aria-expanded', 'false');
           moreBtn.setAttribute('aria-label', '切换复习模式');
           moreBtn.title = '切换复习模式';
           moreBtn.innerHTML = ICONS.more;
@@ -6397,7 +6550,101 @@
         return copy;
       }
 
-      function rebuildReviewQueue(resetIndex) {
+      // 本轮只在当前标签页保留，独立于长期词条和备份。
+      function rememberReview() {
+        const review = uiState.review;
+        try {
+          sessionStorage.setItem(REVIEW_KEY, JSON.stringify({
+            mode: review.mode, selectedDate: review.selectedDate,
+            priorityWeak: review.priorityWeak, practice: review.practice,
+            queue: review.queue, index: review.index, revealed: review.revealed,
+            ratings: Array.from(review.ratings), overview: Array.from(review.overview)
+          }));
+        } catch (err) {
+          // 禁用会话存储时仍可在当前页面来回切换。
+          try { sessionStorage.removeItem(REVIEW_KEY); } catch (ignored) {}
+        }
+      }
+
+      function resetReviewProgress() {
+        startReviewRound([]);
+      }
+
+      function restoreReview() {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(REVIEW_KEY));
+          if (!saved ||
+              !['sequential', 'random', 'byDate'].includes(saved.mode) ||
+              !['', 'weak', 'skipped'].includes(saved.practice) ||
+              !Array.isArray(saved.queue) || !saved.queue.every(function (id) { return typeof id === 'string'; }) ||
+              !Number.isInteger(saved.index) || saved.index < 0 || saved.index > saved.queue.length) return;
+          const ratings = new Map(saved.ratings);
+          Object.assign(uiState.review, {
+            mode: saved.mode, selectedDate: saved.selectedDate, priorityWeak: Boolean(saved.priorityWeak),
+            practice: saved.practice, queue: saved.queue, index: saved.index,
+            revealed: Boolean(saved.revealed), ratings: ratings, overview: new Map(saved.overview)
+          });
+        } catch (err) { /* 无有效进度时按正常流程开新一轮。 */ }
+      }
+
+      function resumeReview() {
+        const review = uiState.review;
+        if (!review.queue.length) return rebuildReviewQueue();
+
+        // 保留随机顺序，删掉已经移除或移出本日期的词条。新录入的内容排在末尾。
+        const eligible = new Map();
+        store.records.forEach(function (rec) {
+          if (review.mode !== 'byDate' || rec.date === review.selectedDate) eligible.set(rec.id, rec);
+        });
+        const current = review.queue[review.index];
+        const remaining = review.queue.slice(review.index).find(function (id) { return eligible.has(id); });
+        review.queue = review.queue.filter(function (id) { return eligible.has(id); });
+        if (!review.queue.length) {
+          if (review.practice && review.overview.size) return returnToOverview();
+          return rebuildReviewQueue();
+        }
+        const oldLength = review.queue.length;
+        const queued = new Set(review.queue);
+        review.ratings.forEach(function (rating, id) {
+          if (!queued.has(id) || !['mastered', 'unfamiliar', 'vague'].includes(rating) ||
+              eligible.get(id).mastery !== rating) review.ratings.delete(id);
+        });
+        if (!review.practice) {
+          eligible.forEach(function (rec, id) { if (!queued.has(id)) review.queue.push(id); });
+        }
+        review.index = remaining ? review.queue.indexOf(remaining) : oldLength;
+        if (review.queue[review.index] !== current) review.revealed = false;
+        rememberReview();
+      }
+
+      function startReviewRound(ids, practice) {
+        const review = uiState.review;
+        // 补练只替换当前队列。保留原轮次顺序和评分，练完还能回去处理另一组。
+        if (!practice) review.overview.clear();
+        else if (!review.practice) {
+          review.queue.forEach(function (id) { review.overview.set(id, review.ratings.get(id) || null); });
+        }
+        review.queue = ids;
+        review.practice = practice || '';
+        review.ratings.clear();
+        review.index = 0;
+        review.revealed = false;
+        review.animateEnter = false;
+        rememberReview();
+      }
+
+      function returnToOverview() {
+        const review = uiState.review;
+        review.queue = Array.from(review.overview.keys());
+        review.index = review.queue.length;
+        review.practice = '';
+        review.revealed = false;
+        review.ratings = review.overview;
+        review.overview = new Map();
+        resumeReview();
+      }
+
+      function orderedReviewIds() {
         const groups = getGroupedDates();
         if (!uiState.review.selectedDate || !groups.some(function (g) { return g.date === uiState.review.selectedDate; })) {
           uiState.review.selectedDate = groups.length ? groups[0].date : '';
@@ -6428,35 +6675,56 @@
           });
         }
 
-        uiState.review.queue = pool.map(function (r) { return r.id; });
-        if (resetIndex) {
-          uiState.review.index = 0;
-          uiState.review.revealed = false;
-        } else if (uiState.review.index >= uiState.review.queue.length) {
-          uiState.review.index = Math.max(0, uiState.review.queue.length - 1);
-        }
+        return Array.from(new Set(pool.map(function (r) { return r.id; })));
       }
 
+      function rebuildReviewQueue() {
+        startReviewRound(orderedReviewIds());
+      }
+
+      function toggleReviewPriority() {
+        const review = uiState.review;
+        review.priorityWeak = !review.priorityWeak;
+        // 切换排序只影响还没翻到的部分，已揭晓的答案仍属于当前卡。
+        const keep = review.index + (review.revealed ? 1 : 0);
+        const prefix = review.queue.slice(0, keep);
+        const seen = new Set(prefix);
+        review.queue = prefix.concat(orderedReviewIds().filter(function (id) { return !seen.has(id); }));
+        rememberReview();
+        renderReviewView();
+      }
+
+      let reviewTransition = null;
+
       function advanceReviewCard(nextIdx, direction) {
+        const review = uiState.review;
+        if (reviewTransition !== null || nextIdx < 0 || nextIdx > review.queue.length) return;
+        // 先提交位置，动画只负责显示，切页和刷新不会丢掉最后一次操作。
+        review.index = nextIdx;
+        review.revealed = false;
+        rememberReview();
         const cardEl = document.querySelector('#reviewStage .review-card');
-        const enterDir = direction === 'right' ? 'prev' : 'next';
-        if (cardEl) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (cardEl && !reduced) {
           cardEl.style.transition = 'transform 0.14s ease-out, opacity 0.12s ease-out';
-          void cardEl.offsetWidth;
           cardEl.style.transform = direction === 'right' ? 'translateX(48%)' : 'translateX(-48%)';
           cardEl.style.opacity = '0';
-          setTimeout(function () {
-            uiState.review.index = nextIdx;
-            uiState.review.revealed = false;
-            uiState.review.animateEnter = enterDir;
-            renderReviewView();
-          }, 145);
-        } else {
-          uiState.review.index = nextIdx;
-          uiState.review.revealed = false;
-          uiState.review.animateEnter = enterDir;
-          renderReviewView();
         }
+        reviewTransition = setTimeout(function () {
+          reviewTransition = null;
+          if (uiState.activeTab !== 'review') return;
+          review.animateEnter = direction === 'right' ? 'prev' : 'next';
+          renderReviewView();
+        }, reduced ? 100 : 145);
+      }
+
+      function revealReviewAnswer() {
+        if (reviewTransition !== null) return;
+        uiState.review.revealed = true;
+        rememberReview();
+        renderReviewView();
+        const answer = document.querySelector('#reviewStage .answer-section');
+        if (answer) answer.scrollIntoView({ block: 'nearest' });
       }
 
       function bindSwipeToReviewStage(stageEl, cardEl, hasPrev, canReveal) {
@@ -6550,31 +6818,94 @@
           swipeTarget.addEventListener('click', function (e) {
             if (suppressClick || Math.abs(lastDx) > 10) return;
             if (e.target.closest('button, a, input, select')) return;
-            uiState.review.revealed = true;
-            renderReviewView();
+            revealReviewAnswer();
           });
         }
       }
 
+      function reviewProgressHtml() {
+        const review = uiState.review;
+        const done = review.ratings.size;
+        const total = review.queue.length;
+        return '<div class="review-progress" role="status">' +
+          '<span>本轮已评 <b>' + done + '</b> / ' + total + '</span>' +
+          '<div class="review-progress-track"><div class="review-progress-fill" style="width:' +
+            (done / total * 100) + '%;"></div></div>' +
+          '<span>今日 ' + Number(store.reviewLogs[getTodayStr()] || 0) + ' 次</span>' +
+        '</div>';
+      }
+
+      function renderReviewSummary(stage) {
+        const review = uiState.review;
+        const skipped = review.queue.filter(function (id) { return !review.ratings.has(id); });
+        const weak = review.queue.filter(function (id) {
+          return review.ratings.has(id) && review.ratings.get(id) !== 'mastered';
+        });
+        const counts = { mastered: 0, vague: 0, unfamiliar: 0, skipped: skipped.length };
+        review.ratings.forEach(function (rating) { counts[rating]++; });
+        const total = review.queue.length;
+        const pct = Math.round(100 * counts.mastered / total);
+        const labels = { mastered: '已掌握', vague: '模糊', unfamiliar: '忘记了', skipped: '跳过' };
+        const stats = Object.keys(labels).map(function (key) {
+          return '<div><dt>' + labels[key] + '</dt><dd>' + counts[key] + '</dd></div>';
+        }).join('');
+        stage.innerHTML = reviewProgressHtml() +
+          '<div class="review-card-scroll"><div class="review-card review-summary">' +
+            '<div class="review-ring" style="--portion:' + pct + '%"><span>' + pct + '%<small>掌握率</small></span></div>' +
+            '<h2>' + (skipped.length ? '还有 ' + skipped.length + ' 条未评分' : '本轮复习已完成') + '</h2>' +
+            '<p>本轮共 ' + total + ' 条，已掌握 ' + counts.mastered + ' 条</p>' +
+            '<dl>' + stats + '</dl>' +
+            (weak.length ? '<button type="button" class="btn btn-primary" id="btnRetryWeak">再练薄弱项 · ' + weak.length + ' 条</button>' : '') +
+            (skipped.length ? '<button type="button" class="btn ' + (weak.length ? 'btn-soft' : 'btn-primary') + '" id="btnRetrySkipped">补练跳过的 ' + skipped.length + ' 条</button>' : '') +
+            (review.practice ? '<button type="button" class="btn ' + (weak.length || skipped.length ? 'btn-soft' : 'btn-primary') + '" id="btnReviewOverview">返回整轮结果</button>' : '') +
+            '<div class="review-summary-links">' +
+              '<button type="button" id="btnLastReview">回看最后一条</button>' +
+              '<button type="button" id="btnRestartReview">' + (review.practice ? '全部重新练习' : '再复习一轮') + '</button>' +
+            '</div>' +
+          '</div></div>';
+
+        document.getElementById('btnLastReview').onclick = function () {
+          advanceReviewCard(total - 1, 'right');
+        };
+        if (review.practice) document.getElementById('btnReviewOverview').onclick = function () {
+          returnToOverview();
+          renderReviewView();
+        };
+        if (weak.length) document.getElementById('btnRetryWeak').onclick = function () {
+          startReviewRound(weak, 'weak');
+          renderReviewView();
+        };
+        if (skipped.length) document.getElementById('btnRetrySkipped').onclick = function () {
+          startReviewRound(skipped, 'skipped');
+          renderReviewView();
+        };
+        document.getElementById('btnRestartReview').onclick = function () {
+          rebuildReviewQueue();
+          renderReviewView();
+        };
+      }
+
       function renderReviewView() {
+        clearTimeout(reviewTransition);
+        reviewTransition = null;
         const mode = uiState.review.mode;
         const modeNames = { sequential: '逐条背诵', random: '随机复习', byDate: '按日期复习' };
         const modeLabelEl = document.getElementById('reviewModeLabel');
-        if (modeLabelEl) modeLabelEl.textContent = modeNames[mode] || '逐条背诵';
+        const practiceLabel = { weak: '薄弱项', skipped: '跳过项' }[uiState.review.practice];
+        if (modeLabelEl) modeLabelEl.textContent = practiceLabel ? '补练 · ' + practiceLabel : modeNames[mode];
         const priorityBtn = document.getElementById('btnPriorityWeak');
         if (priorityBtn) {
+          priorityBtn.style.display = practiceLabel ? 'none' : '';
           priorityBtn.classList.toggle('active', Boolean(uiState.review.priorityWeak));
           priorityBtn.setAttribute('aria-pressed', uiState.review.priorityWeak ? 'true' : 'false');
         }
 
         const dateRow = document.getElementById('reviewDatePickerRow');
         const dateSelect = document.getElementById('reviewDateSelect');
-        const groups = getGroupedDates();
-
         if (mode === 'byDate') {
           dateRow.style.display = 'inline-flex';
           dateSelect.innerHTML = '';
-          groups.forEach(function (g) {
+          getGroupedDates().forEach(function (g) {
             const opt = document.createElement('option');
             opt.value = g.date;
             opt.textContent = formatDateCN(g.date) + '（' + g.count + '条）';
@@ -6599,24 +6930,14 @@
         }
 
         if (uiState.review.index >= queue.length) {
-          stage.innerHTML =
-            '<div class="review-progress-track"><div class="review-progress-fill" style="width:100%;"></div></div>' +
-            '<div class="review-card-scroll"><div class="review-card is-empty-card card-enter"><div class="empty-state" style="margin:auto;">' +
-              '<p class="empty-state-title">本轮复习已完成</p>' +
-              '<p class="empty-state-desc">共复习 ' + queue.length + ' 条 · 今日累计 ' + (store.reviewLogs[getTodayStr()] || 0) + ' 次</p>' +
-              '<button type="button" class="btn btn-primary" id="btnRestartReview">再复习一轮</button>' +
-            '</div></div></div>';
-          document.getElementById('btnRestartReview').addEventListener('click', function () {
-            rebuildReviewQueue(true);
-            renderReviewView();
-          });
+          renderReviewSummary(stage);
           return;
         }
 
         const recId = queue[uiState.review.index];
         const rec = store.records.find(function (r) { return r.id === recId; });
         if (!rec) {
-          rebuildReviewQueue(true);
+          resumeReview();
           renderReviewView();
           return;
         }
@@ -6628,7 +6949,7 @@
         const hasAnyWrong = trapsWithWrong.length > 0;
         const masteryInfo = getMasteryInfo(rec.mastery);
         const showAnswer = !hasAnyWrong || uiState.review.revealed;
-        const pct = Math.round((uiState.review.index / queue.length) * 100);
+        const rated = uiState.review.ratings.has(rec.id);
         const enterCls = uiState.review.animateEnter === 'prev'
           ? ' card-enter-prev'
           : (uiState.review.animateEnter ? ' card-enter-next' : '');
@@ -6672,22 +6993,28 @@
           ? '<button type="button" class="btn btn-primary btn-block" id="btnRevealAnswer">揭晓答案</button>'
           : '<div class="mastery-grid">' +
               '<button type="button" class="mastery-btn mastery-btn-unfamiliar" data-rate="unfamiliar">忘记了</button>' +
+              '<button type="button" class="mastery-btn mastery-btn-vague" data-rate="vague">模糊</button>' +
               '<button type="button" class="mastery-btn mastery-btn-mastered" data-rate="mastered">已掌握</button>' +
             '</div>';
 
-        stage.innerHTML =
-          '<div class="review-progress-track"><div class="review-progress-fill" style="width:' + pct + '%;"></div></div>' +
+        const navLabel = rated ? '下一条' : '跳过';
+        stage.innerHTML = reviewProgressHtml() +
           '<div class="review-card-scroll">' +
             '<div class="review-card' + enterCls + '">' +
-              '<div class="review-card-top">' +
-                '<span>' + (uiState.review.index + 1) + ' / ' + queue.length + ' · ' + escapeHtml(formatDateShort(rec.date)) + (traps.length > 1 ? (' · ' + traps.length + '坑点') : '') + '</span>' +
+              '<div class="review-card-top" aria-live="polite">' +
+                '<span><b>' + (uiState.review.index + 1) + ' / ' + queue.length + '</b> · ' + escapeHtml(formatDateShort(rec.date)) + (traps.length > 1 ? (' · ' + traps.length + ' 个坑点') : '') + '</span>' +
                 '<span class="mastery-pill ' + masteryInfo.cls + '">' + masteryInfo.label + '</span>' +
               '</div>' +
               '<div class="review-card-body">' + cardBodyHtml + '</div>' +
             '</div>' +
-            '<div class="review-swipe-hint">' + (!showAnswer ? '轻点卡片揭晓答案 · ' : '') + '左右滑切换上 / 下一条</div>' +
           '</div>' +
           '<div class="review-dock">' +
+            '<div class="review-nav-bar">' +
+              '<button type="button" id="btnPrevReview"' + (uiState.review.index ? '' : ' disabled') + '>上一条</button>' +
+              '<span>' + (rated ? '本轮已评，可修改' : (window.matchMedia('(pointer: fine)').matches ?
+                (showAnswer ? '选择掌握程度' : '点击卡片揭晓答案') : '左右滑动可切换')) + '</span>' +
+              '<button type="button" id="btnNextReview">' + navLabel + '</button>' +
+            '</div>' +
             dockMainHtml +
           '</div>';
 
@@ -6695,12 +7022,9 @@
         if (cardEl) bindSwipeToReviewStage(stage, cardEl, uiState.review.index > 0, !showAnswer);
 
         const revealBtn = document.getElementById('btnRevealAnswer');
-        if (revealBtn) {
-          revealBtn.addEventListener('click', function () {
-            uiState.review.revealed = true;
-            renderReviewView();
-          });
-        }
+        if (revealBtn) revealBtn.addEventListener('click', revealReviewAnswer);
+        document.getElementById('btnPrevReview').onclick = function () { advanceReviewCard(uiState.review.index - 1, 'right'); };
+        document.getElementById('btnNextReview').onclick = function () { advanceReviewCard(uiState.review.index + 1, 'left'); };
 
         stage.querySelectorAll('[data-rate]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -6710,14 +7034,24 @@
       }
 
       function rateCurrentCard(recordId, mastery) {
+        const review = uiState.review;
+        if (reviewTransition !== null || review.queue[review.index] !== recordId) return;
         const rec = store.records.find(function (r) { return r.id === recordId; });
         if (!rec) return;
         const today = getTodayStr();
-        rec.mastery = mastery;
-        rec.lastReviewedAt = Date.now();
-        rec.updatedAt = Date.now();
-        store.reviewLogs[today] = Number(store.reviewLogs[today] || 0) + 1;
-        saveStateToStorage(store);
+        const now = Date.now();
+        const updated = Object.assign({}, rec, { mastery: mastery, lastReviewedAt: now, updatedAt: now });
+        const next = Object.assign({}, store, {
+          records: store.records.map(function (r) { return r === rec ? updated : r; }),
+          reviewLogs: Object.assign({}, store.reviewLogs)
+        });
+        if (!review.ratings.has(recordId)) {
+          next.reviewLogs[today] = Number(store.reviewLogs[today] || 0) + 1;
+        }
+        if (!saveStateToStorage(next)) return;
+        store = next;
+        review.ratings.set(recordId, mastery);
+        if (review.practice) review.overview.set(recordId, mastery);
         advanceReviewCard(uiState.review.index + 1, 'left');
       }
 
@@ -6820,6 +7154,7 @@
           store.records = validRecords;
           store.notes = importedNotes || [];
           store.reviewLogs = Object.assign({}, importedLogs);
+          resetReviewProgress();
           persistAndRefresh(false);
           showToast('已覆盖恢复 ' + validRecords.length + ' 条');
           return;
@@ -7193,10 +7528,12 @@
         });
 
         document.getElementById('btnHomeReviewDay').addEventListener('click', function () {
+          const sameDay = uiState.review.mode === 'byDate' && uiState.review.selectedDate === uiState.selectedDate;
           uiState.review.mode = 'byDate';
           uiState.review.selectedDate = uiState.selectedDate;
           uiState.activeTab = 'review';
-          rebuildReviewQueue(true);
+          if (sameDay && !uiState.review.practice && uiState.review.index < uiState.review.queue.length) resumeReview();
+          else rebuildReviewQueue();
           renderCurrentView();
         });
 
@@ -7525,8 +7862,12 @@
         document.getElementById('editModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeEditModal(); });
 
         // 复习模式切换已收进顶部「…」菜单
-        document.getElementById('reviewDateSelect').addEventListener('change', function (e) { uiState.review.selectedDate = e.target.value; rebuildReviewQueue(true); renderReviewView(); });
-        document.getElementById('btnPriorityWeak').addEventListener('click', function () { uiState.review.priorityWeak = !uiState.review.priorityWeak; rebuildReviewQueue(true); renderReviewView(); });
+        document.getElementById('reviewDateSelect').addEventListener('change', function (e) {
+          uiState.review.selectedDate = e.target.value;
+          rebuildReviewQueue();
+          renderReviewView();
+        });
+        document.getElementById('btnPriorityWeak').addEventListener('click', toggleReviewPriority);
 
         document.getElementById('btnExportJson').addEventListener('click', exportJsonFile);
 
@@ -7677,6 +8018,7 @@
                 className: 'btn-dark',
                 onClick: function () {
                   store = { version: 2, records: [], reviewLogs: {} };
+                  resetReviewProgress();
                   persistAndRefresh(false);
                   showToast('已清空全部本地数据');
                 }
@@ -7695,8 +8037,8 @@
 
         // 点击空白处收回「⋯」菜单
         document.addEventListener('click', function (e) {
-          const menu = document.getElementById('moreMenuPopover');
-          if (!menu || !menu.classList.contains('open')) return;
+          const menu = document.querySelector('.more-menu-popover.open');
+          if (!menu) return;
           if (menu.contains(e.target)) return;
           if (moreMenuState.anchorEl && moreMenuState.anchorEl.contains(e.target)) return;
           closeMoreMenu();
@@ -7705,6 +8047,7 @@
       }
 
       // Initialize
+      restoreReview();
       bindEvents();
       applyDensityMode(uiState.densityMode, false);
       applyThemeMode(uiState.themeMode, false);
